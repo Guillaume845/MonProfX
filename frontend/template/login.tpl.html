@@ -1,0 +1,149 @@
+<div class="tpl-root">
+  <!-- Sélecteur identifiant / email -->
+  <div class="d-flex gap-2 mb-3">
+    <button
+      id="login-mode-username"
+      type="button"
+      class="btn btn-sm flex-fill login-mode-btn active"
+      onclick="setLoginMode('username')"
+    >
+      Identifiant
+    </button>
+    <button
+      id="login-mode-email"
+      type="button"
+      class="btn btn-sm flex-fill login-mode-btn"
+      onclick="setLoginMode('email')"
+    >
+      Adresse email
+    </button>
+  </div>
+
+  <div id="login-field-username" class="input-group flex-nowrap mb-3">
+    <span class="input-group-text" id="addon-wrapping1">Identifiant</span>
+    <input
+      id="username_input"
+      type="text"
+      style="background-color: #ffffa0"
+      class="form-control"
+      placeholder="Votre identifiant"
+      aria-label="Identifiant"
+      aria-describedby="addon-wrapping1"
+    />
+  </div>
+
+  <div id="login-field-email" class="input-group flex-nowrap mb-3" style="display:none!important">
+    <span class="input-group-text" id="addon-wrapping-email">Email</span>
+    <input
+      id="email_input"
+      type="email"
+      style="background-color: #ffffa0"
+      class="form-control"
+      placeholder="Votre adresse email"
+      aria-label="Adresse email"
+      aria-describedby="addon-wrapping-email"
+    />
+  </div>
+
+  <div class="input-group flex-nowrap mb-3">
+    <span class="input-group-text" id="addon-wrapping2">Mot de passe</span>
+    <input
+      id="password_input"
+      type="password"
+      style="background-color: #ffffa0"
+      class="form-control"
+      placeholder=""
+      aria-label=""
+      aria-describedby="addon-wrapping2"
+    />
+    <button
+      class="btn btn-outline-secondary"
+      type="button"
+      onclick="togglePassword('password_input', this)"
+      tabindex="-1"
+    >
+      <i class="bi bi-eye"></i>
+    </button>
+  </div>
+
+  <button
+    id="connexion"
+    type="button"
+    class="flex-nowrap mb-3 btn btn-block"
+    style="background: #2980b9; color: white; border: none; font-weight: 600"
+  >
+    <span>Se connecter</span>
+  </button>
+
+  <div class="mt-3 text-center">
+    <a
+      href="#forgotPassword"
+      style="color: #e74c3c; text-decoration: none; font-size: 0.9em"
+    >
+      Mot de passe oublié ?
+    </a>
+  </div>
+</div>
+
+<style>
+  .login-mode-btn {
+    background: #e9ecef;
+    color: #495057;
+    border: 1px solid #ced4da;
+  }
+  .login-mode-btn.active {
+    background: #2980b9;
+    color: white;
+    border-color: #2980b9;
+  }
+</style>
+
+<script>
+  function setLoginMode(mode) {
+    var fieldUsername = document.getElementById("login-field-username");
+    var fieldEmail = document.getElementById("login-field-email");
+    var btnUsername = document.getElementById("login-mode-username");
+    var btnEmail = document.getElementById("login-mode-email");
+
+    if (mode === "email") {
+      fieldUsername.style.setProperty("display", "none", "important");
+      fieldEmail.style.removeProperty("display");
+      btnEmail.classList.add("active");
+      btnUsername.classList.remove("active");
+      document.getElementById("email_input").focus();
+    } else {
+      fieldEmail.style.setProperty("display", "none", "important");
+      fieldUsername.style.removeProperty("display");
+      btnUsername.classList.add("active");
+      btnEmail.classList.remove("active");
+      document.getElementById("username_input").focus();
+    }
+  }
+
+  function getLoginValue() {
+    var emailField = document.getElementById("login-field-email");
+    var isEmail = emailField && emailField.style.display !== "none" && !emailField.style.getPropertyValue("display").includes("none") === false;
+    // Detect active mode by button state
+    var btnEmail = document.getElementById("login-mode-email");
+    if (btnEmail && btnEmail.classList.contains("active")) {
+      return document.getElementById("email_input").value.trim();
+    }
+    return document.getElementById("username_input").value.trim();
+  }
+
+  window.getLoginValue = getLoginValue;
+
+  function togglePassword(inputId, btn) {
+    var input = document.getElementById(inputId);
+    var icon = btn.querySelector("i");
+    if (input.type === "password") {
+      input.type = "text";
+      icon.classList.remove("bi-eye");
+      icon.classList.add("bi-eye-slash");
+    } else {
+      input.type = "password";
+      icon.classList.remove("bi-eye-slash");
+      icon.classList.add("bi-eye");
+    }
+  }
+</script>

@@ -1,0 +1,278 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h4 class="mb-0">Modifier la matière</h4>
+        </div>
+        <div class="card-body">
+          <form id="modifierMatiereForm">
+            <div class="mb-3">
+              <label for="matiereName" class="form-label">Nom de la matière</label>
+              <input
+                type="text"
+                class="form-control"
+                id="matiereName"
+                name="matiereName"
+                readonly
+                style="background-color: #f8f9fa"
+              />
+              <small class="form-text text-muted">Le nom de la matière ne peut pas être modifié</small>
+            </div>
+
+            <div class="mb-3">
+              <label for="descriptionInput" class="form-label">Vos objectifs dans cette matière</label>
+              <textarea
+                id="descriptionInput"
+                class="form-control"
+                rows="10"
+                maxlength="2000"
+                placeholder="Décrivez vos objectifs dans cette matière, les chapitres que vous voulez travailler, vos attentes ou toute autre chose utile pour les enseignants"
+              ></textarea>
+              <div class="form-text mt-1">
+                Maximum 2000 caractères. <span id="descCount"></span> caractères utilisés.
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="formeCours" class="form-label">Forme du cours *</label>
+              <select class="form-select" id="formeCours" name="formeCours" required>
+                <option value="présentiel">Présentiel</option>
+                <option value="distanciel">Distanciel</option>
+              </select>
+              <small class="form-text text-muted">Choisissez la modalité de dispensation du cours</small>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+              <button type="button" class="btn btn-secondary me-md-2" onclick="window.location.hash = '#sMesPreferences'">
+                Annuler
+              </button>
+              <button type="submit" class="btn btn-primary me-md-2">Sauvegarder</button>
+            </div>
+          </form>
+
+          <!-- Bouton de suppression séparé -->
+          <div class="mt-4 pt-3 border-top text-center">
+            <button type="button" id="supprimerMatiereBtn" class="btn btn-outline-danger">
+              <i class="bi bi-trash3 me-2"></i>Supprimer définitivement cette matière
+            </button>
+            <small class="text-danger d-block mt-1">⚠️ Cette action est irréversible</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modale de confirmation de suppression -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-danger">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="confirmDeleteModalLabel">
+          <i class="bi bi-exclamation-triangle me-2"></i>Confirmation de suppression
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-center mb-3">
+          <i class="bi bi-trash3 text-danger" style="font-size: 3rem"></i>
+        </div>
+        <h6 class="text-center text-danger fw-bold mb-3">⚠️ ATTENTION  ⚠️</h6>
+        <p class="text-center mb-3">
+          Êtes-vous sûr de vouloir supprimer définitivement la matière<br />
+          <strong class="text-primary" id="matiereToDelete">[Nom de la matière]</strong> ?
+        </p>
+        <div class="alert alert-warning">
+          <strong>Cette action supprimera :</strong>
+          <ul class="mb-0 mt-2">
+            <li>La matière de vos préférences</li>
+          </ul>
+        </div>
+        <p class="text-center text-muted small mb-0">Cette action ne peut pas être annulée.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle me-2"></i>Annuler
+        </button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+          <i class="bi bi-trash3 me-2"></i>Supprimer définitivement
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/*
+  Script exécuté immédiatement après injection du template.
+  IMPORTANT : ne pas envelopper dans DOMContentLoaded si le template est injecté dynamiquement.
+*/
+
+(function () {
+  // Lire les valeurs depuis sessionStorage à l'instant d'injection
+  const matiereName = sessionStorage.getItem("matière_courante") || "";
+  const descriptionCourante = sessionStorage.getItem("description_courante") || "";
+  const formeCoursStored = sessionStorage.getItem("forme_cours") || "";
+
+  // Références DOM
+  const matiereInput = document.getElementById("matiereName");
+  const descriptionInput = document.getElementById("descriptionInput");
+  const formeSelect = document.getElementById("formeCours");
+  const descCount = document.getElementById("descCount");
+  const form = document.getElementById("modifierMatiereForm");
+  const supprBtn = document.getElementById("supprimerMatiereBtn");
+  const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+  const matiereToDelete = document.getElementById("matiereToDelete");
+
+  // Pré-remplir le formulaire
+  if (matiereInput) matiereInput.value = matiereName;
+  if (descriptionInput) descriptionInput.value = descriptionCourante;
+  if (formeSelect && formeCoursStored) formeSelect.value = formeCoursStored;
+  if (matiereToDelete) matiereToDelete.textContent = matiereName;
+
+  // Compteur de caractères
+  if (descriptionInput && descCount) {
+    const updateCount = () => { descCount.textContent = descriptionInput.value.length; };
+    descriptionInput.addEventListener("input", updateCount);
+    updateCount();
+  }
+
+  // Helper : afficher alerte bootstrap simple
+  function showBootstrapAlert(type, message, timeout = 3000) {
+    const tpl = '<div class="alert alert-' + type + ' alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1060;">' +
+                message +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+    document.body.insertAdjacentHTML("beforeend", tpl);
+    if (timeout) setTimeout(() => {
+      const el = document.querySelector('.alert[role="alert"]');
+      if (el) el.remove();
+    }, timeout);
+  }
+
+  // Soumission (modification)
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const accessToken = localStorage.getItem("access_token");
+      const username = localStorage.getItem("username");
+      const description = descriptionInput ? descriptionInput.value.trim() : "";
+      const formeValue = formeSelect ? formeSelect.value : "";
+
+      if (!accessToken || !username) {
+        showBootstrapAlert("warning", '<i class="bi bi-exclamation-triangle me-2"></i>Vous devez être connecté.', 4000);
+        window.location.hash = "#login";
+        return;
+      }
+      if (!matiereName || !formeValue) {
+        showBootstrapAlert("warning", '<i class="bi bi-exclamation-triangle me-2"></i>Données manquantes.', 4000);
+        return;
+      }
+
+      const submitBtn = form.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sauvegarde...";
+
+      // Appel AJAX
+      $.ajax({
+        url: url + "/ModifierMatiere.php",
+        method: "POST",
+        data: {
+          username: username,
+          course: matiereName,
+          description: description,
+          forme_cours: formeValue,
+          access_token: accessToken
+        },
+        success: function (resp) {
+          try {
+            const result = typeof resp === "string" ? JSON.parse(resp) : resp;
+            if (result.success) {
+              showBootstrapAlert("success", '<i class="bi bi-check-circle me-2"></i>Matière modifiée avec succès !', 3000);
+              setTimeout(() => { window.location.hash = "#sMesPreferences"; }, 900);
+            } else {
+              showBootstrapAlert("danger", '<i class="bi bi-exclamation-triangle me-2"></i>Erreur: ' + (result.error || "Erreur inconnue"), 5000);
+            }
+          } catch (err) {
+            showBootstrapAlert("warning", '<i class="bi bi-exclamation-triangle me-2"></i>Erreur de réponse du serveur', 5000);
+          }
+        },
+        error: function (xhr, status, error) {
+          showBootstrapAlert("danger", '<i class="bi bi-wifi-off me-2"></i>Erreur de connexion: ' + (error || status), 5000);
+        },
+        complete: function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sauvegarder";
+        }
+      });
+    });
+  }
+
+  // Suppression : ouvrir la modale
+  if (supprBtn) {
+    supprBtn.addEventListener("click", function () {
+      const modal = new bootstrap.Modal(document.getElementById("confirmDeleteModal"));
+      modal.show();
+    });
+  }
+
+  // Confirmation de suppression
+  if (confirmDeleteBtn) {
+    confirmDeleteBtn.addEventListener("click", function () {
+      const username = localStorage.getItem("username");
+      const accessToken = localStorage.getItem("access_token");
+      const formeCoursValue = formeSelect ? formeSelect.value : formeCoursStored;
+
+      if (!accessToken || !username || !matiereName) {
+        showBootstrapAlert("warning", '<i class="bi bi-exclamation-triangle me-2"></i>Données manquantes ou session expirée.', 5000);
+        return;
+      }
+
+      // Fermer la modale
+      const modalInstance = bootstrap.Modal.getInstance(document.getElementById("confirmDeleteModal"));
+      if (modalInstance) modalInstance.hide();
+
+      // Désactiver le bouton suppression pendant l'appel
+      supprBtn.disabled = true;
+      supprBtn.innerHTML = '<i class="spinner-border spinner-border-sm me-2"></i>Suppression en cours...';
+
+      $.ajax({
+        url: url + "/SupprimerMatiere.php",
+        method: "POST",
+        data: {
+          course: matiereName,
+          forme_cours: formeCoursValue,
+          username: username,
+          access_token: accessToken
+        },
+        success: function (resp) {
+          try {
+            const result = typeof resp === "string" ? JSON.parse(resp) : resp;
+            if (result.success) {
+              showBootstrapAlert("success", '<i class="bi bi-check-circle me-2"></i>Matière supprimée !', 2500);
+              setTimeout(() => { window.location.hash = "#sMesPreferences"; }, 800);
+            } else {
+              showBootstrapAlert("danger", '<i class="bi bi-exclamation-triangle me-2"></i>Erreur: ' + (result.error || "Erreur inconnue"), 5000);
+            }
+          } catch (err) {
+            showBootstrapAlert("warning", '<i class="bi bi-exclamation-triangle me-2"></i>Erreur de réponse du serveur', 5000);
+          }
+        },
+        error: function (xhr, status, error) {
+          showBootstrapAlert("danger", '<i class="bi bi-wifi-off me-2"></i>Erreur de connexion: ' + (error || status), 5000);
+        },
+        complete: function () {
+          supprBtn.disabled = false;
+          supprBtn.innerHTML = '<i class="bi bi-trash3 me-2"></i>Supprimer définitivement cette matière';
+        }
+      });
+    });
+  }
+})();
+</script>
+
+<style>
+/* petits ajustements visuels */
+#matiereName[readonly] { cursor: not-allowed; }
+</style>

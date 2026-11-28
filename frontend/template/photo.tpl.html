@@ -1,0 +1,30 @@
+<div id="page-wrapper">
+  <h1 style="text-align: center;">Photo du jour</h1>
+
+  <div id="carouselExampleCaptions" class="carousel slide">
+    <div class="carousel-inner">
+      {{#galerie}}
+      <div class="carousel-item {{#isFirst}}active{{/isFirst}}">
+        <div class="image-box">
+          <img src="{{image}}" alt="Photo {{index}}" class="img-fluid rounded shadow">
+          <div class="carousel-caption d-none d-md-block photo-caption" style="background-color: black;">
+            <h5></h5>
+            <p></p>
+          </div>
+        </div>
+      </div>
+      {{/galerie}}
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions"
+      data-bs-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions"
+      data-bs-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Next</span>
+    </button>
+  </div>
+</div>

@@ -1,0 +1,327 @@
+<!-- Modal pour négocier les créneaux -->
+{{> StudentNegotiateSlots}}
+
+<div class="container-fluid mt-3">
+  {{#student}} {{#courses}}
+  <div class="card mb-3 shadow-sm" data-id="{{id}}" data-status="{{status}}">
+    <div
+      class="card-header bg-light d-flex align-items-center gap-3 justify-content-between"
+    >
+      <div class="d-flex align-items-center gap-2">
+        <a
+          href="#detailsProf"
+          class="text-decoration-none"
+          onclick="event.preventDefault(); sessionStorage.setItem('profilprof', '{{prof_username}}'); window.location.hash = '#detailsProf'; route(); return false;"
+          style="cursor: pointer"
+        >
+          {{#prof_image}}
+          <img
+            src="{{prof_image}}"
+            class="rounded-circle"
+            style="
+              width: 40px;
+              height: 40px;
+              object-fit: cover;
+              border: 2px solid #ddd;
+            "
+            alt="{{prof_first_name}}"
+          />
+          {{/prof_image}} {{^prof_image}}
+          <div
+            class="rounded-circle d-flex align-items-center justify-content-center"
+            style="
+              width: 40px;
+              height: 40px;
+              background-color: #e9ecef;
+              border: 2px solid #ddd;
+            "
+          >
+            <i class="fas fa-user" style="color: #6c757d"></i>
+          </div>
+          {{/prof_image}}
+        </a>
+        <a
+          href="#detailsProf"
+          class="text-decoration-none fw-bold"
+          onclick="event.preventDefault(); sessionStorage.setItem('profilprof', '{{prof_username}}'); window.location.hash = '#detailsProf'; if (window.route) route(); return false;"
+          style="cursor: pointer"
+        >
+          {{prof_first_name}}{{#contact_visible}}
+          {{prof_last_name}}{{/contact_visible}}
+        </a>
+      </div>
+      <span
+        class="badge {{#status_equals_approuve}}bg-success{{/status_equals_approuve}}{{#status_equals_en_attente}}bg-warning text-dark{{/status_equals_en_attente}}{{#status_equals_rejete}}bg-danger{{/status_equals_rejete}}"
+      >
+        {{#status_equals_approuve}}Créneau trouvé{{/status_equals_approuve}}
+        {{#status_equals_en_attente}}En attente{{/status_equals_en_attente}}
+        {{#status_equals_rejete}}Rejetée{{/status_equals_rejete}}
+      </span>
+    </div>
+
+    <div class="card-body">
+      <h6 class="mb-1">
+        <i class="fas fa-book text-primary me-2"></i>
+        {{course}} {{#has_unread_proposals}}<span
+          class="badge bg-warning text-dark ms-2 slot-unread-badge"
+          title="Nouveaux créneaux proposés"
+          ><i class="fas fa-bell"></i> Nouvelle proposition</span
+        >{{/has_unread_proposals}}
+      </h6>
+      <p class="mb-3 text-muted" style="font-size: 0.9rem">
+        <strong>Tarif :</strong> {{tarif}}€/heure
+      </p>
+
+      {{#status_equals_approuve}}
+      <div class="mb-2">
+        <i class="fas fa-calendar text-primary me-2"></i>
+        <span>Créneau trouvé: <strong>{{approved_date}}</strong> à <strong>{{approved_time}}</strong></span>
+      </div>
+      {{/status_equals_approuve}}
+
+      <div class="d-flex flex-wrap gap-2">
+        {{#status_equals_en_attente}}
+        <button
+          class="btn btn-info btn-sm btn-student-voir-creneaux"
+          type="button"
+          data-demande-id="{{id}}"
+          data-course="{{course}}"
+          data-prof-username="{{prof_username}}"
+        >
+          <i class="fas fa-calendar-alt me-2"></i>
+          Voir créneaux
+        </button>
+        {{/status_equals_en_attente}} {{#status_equals_approuve}}
+        <button
+          class="btn btn-primary btn-payer-maintenant"
+          type="button"
+          data-demande-id="{{id}}"
+          data-prof-username="{{prof_username}}"
+          data-course="{{course}}"
+          data-prof-name="{{prof_first_name}}{{#contact_visible}} {{prof_last_name}}{{/contact_visible}}"
+          data-prof-courses-id="{{prof_course_id}}"
+          data-approved-date-raw="{{approved_date_raw}}"
+          data-approved-time-raw="{{approved_time_raw}}"
+          style="border-radius: 20px; padding: 0.6rem 1.5rem; font-weight: 600"
+        >
+          <i class="fas fa-credit-card me-2"></i>
+          Payer mon cours d'essai
+        </button>
+        <div class="w-100"></div>
+        <div class="text-muted" style="font-size: 0.8rem; margin-top: 4px;">
+          Frais de mise en relation plateforme. Cours d'essai 0€.
+        </div>
+        {{/status_equals_approuve}}
+
+        <button
+          class="btn btn-outline-danger btn-sm btn-annuler-demande"
+          type="button"
+          data-demande-id="{{id}}"
+          data-course="{{course}}"
+          data-prof-name="{{prof_first_name}}{{#contact_visible}} {{prof_last_name}}{{/contact_visible}}"
+        >
+          <i class="bi bi-x-circle me-2"></i>
+          Annuler la demande
+        </button>
+      </div>
+    </div>
+  </div>
+  {{/courses}} {{/student}}
+</div>
+
+<!-- Section pour les demandes rejetées -->
+{{#rejected_courses}} {{#.}}
+<div class="mt-5">
+  <h4 class="text-muted mb-3">
+    <i class="fas fa-times-circle me-2"></i>
+    Demandes rejetées
+  </h4>
+  {{/.}} {{/rejected_courses}} {{#rejected_courses}}
+  <div class="card mb-3 border-danger">
+    <div
+      class="card-header bg-light d-flex align-items-center gap-3 justify-content-between"
+    >
+      <div class="d-flex align-items-center gap-2">
+        <a
+          href="#detailsProf"
+          class="text-decoration-none"
+          onclick="event.preventDefault(); sessionStorage.setItem('profilprof', '{{prof_username}}'); window.location.hash = '#detailsProf'; route(); return false;"
+          style="cursor: pointer"
+        >
+          {{#prof_image}}
+          <img
+            src="{{prof_image}}"
+            class="rounded-circle"
+            style="
+              width: 40px;
+              height: 40px;
+              object-fit: cover;
+              border: 2px solid #ddd;
+            "
+            alt="{{prof_first_name}}"
+          />
+          {{/prof_image}} {{^prof_image}}
+          <div
+            class="rounded-circle d-flex align-items-center justify-content-center"
+            style="
+              width: 40px;
+              height: 40px;
+              background-color: #e9ecef;
+              border: 2px solid #ddd;
+            "
+          >
+            <i class="fas fa-user" style="color: #6c757d"></i>
+          </div>
+          {{/prof_image}}
+        </a>
+        <a
+          href="#detailsProf"
+          class="text-decoration-none fw-bold"
+          onclick="event.preventDefault(); sessionStorage.setItem('profilprof', '{{prof_username}}'); window.location.hash = '#detailsProf'; if (window.route) route(); return false;"
+          style="cursor: pointer"
+        >
+          {{prof_first_name}}{{#contact_visible}}
+          {{prof_last_name}}{{/contact_visible}}
+        </a>
+      </div>
+      <span class="badge bg-danger"
+        ><i class="fas fa-times me-1"></i>Rejetée</span
+      >
+    </div>
+    <div class="card-body d-flex justify-content-between align-items-start">
+      <div>
+        <h6 class="text-danger mb-2" style="font-weight: 600">
+          <i class="fas fa-book me-2"></i>
+          {{course}}
+        </h6>
+        <p class="card-text text-muted mb-1">
+          <strong>Tarif :</strong> {{tarif}}€/heure
+        </p>
+      </div>
+      <button
+        class="btn btn-outline-secondary btn-sm btn-supprimer-demande-rejetee"
+        type="button"
+        data-demande-id="{{id}}"
+        data-course="{{course}}"
+        data-prof-name="{{prof_first_name}}{{#contact_visible}} {{prof_last_name}}{{/contact_visible}}"
+        title="Supprimer cette demande rejetée"
+      >
+        <i class="fas fa-trash me-1"></i>
+        Supprimer
+      </button>
+    </div>
+  </div>
+  {{/rejected_courses}}
+
+<!-- Section pour les demandes annulées -->
+{{#cancelled_courses}}
+<div class="mt-5">
+  <h4 class="text-muted mb-3">
+    <i class="fas fa-ban me-2"></i>
+    Demandes annulées
+  </h4>
+  {{#.}}
+  <div class="card mb-3 border-secondary">
+    <div class="card-header bg-light d-flex align-items-center gap-3 justify-content-between">
+      <div class="d-flex align-items-center gap-2">
+        <a
+          href="#detailsProf"
+          class="text-decoration-none"
+          onclick="event.preventDefault(); sessionStorage.setItem('profilprof', '{{prof_username}}'); window.location.hash = '#detailsProf'; route(); return false;"
+          style="cursor: pointer"
+        >
+          {{#prof_image}}
+          <img
+            src="{{prof_image}}"
+            class="rounded-circle"
+            style="width: 40px; height: 40px; object-fit: cover; border: 2px solid #ddd;"
+            alt="{{prof_first_name}}"
+          />
+          {{/prof_image}}
+          {{^prof_image}}
+          <div class="rounded-circle d-flex align-items-center justify-content-center"
+            style="width: 40px; height: 40px; background-color: #e9ecef; border: 2px solid #ddd;">
+            <i class="fas fa-user" style="color: #6c757d"></i>
+          </div>
+          {{/prof_image}}
+        </a>
+        <a
+          href="#detailsProf"
+          class="text-decoration-none fw-bold"
+          onclick="event.preventDefault(); sessionStorage.setItem('profilprof', '{{prof_username}}'); window.location.hash = '#detailsProf'; if (window.route) route(); return false;"
+          style="cursor: pointer"
+        >
+          {{prof_first_name}}{{#contact_visible}} {{prof_last_name}}{{/contact_visible}}
+        </a>
+      </div>
+      <span class="badge bg-secondary"><i class="fas fa-ban me-1"></i>Annulée</span>
+    </div>
+    <div class="card-body d-flex justify-content-between align-items-start">
+      <div>
+        <h6 class="text-muted mb-2" style="font-weight: 600">
+          <i class="fas fa-book me-2"></i>
+          {{course}}
+        </h6>
+        <p class="card-text text-muted mb-1">
+          <strong>Tarif :</strong> {{tarif}}€/heure
+        </p>
+      </div>
+      <button
+        class="btn btn-outline-secondary btn-sm btn-supprimer-demande-rejetee"
+        type="button"
+        data-demande-id="{{id}}"
+        data-course="{{course}}"
+        data-prof-name="{{prof_first_name}}{{#contact_visible}} {{prof_last_name}}{{/contact_visible}}"
+        title="Supprimer cette demande annulée"
+      >
+        <i class="fas fa-trash me-1"></i>
+        Supprimer
+      </button>
+    </div>
+  </div>
+  {{/.}}
+</div>
+{{/cancelled_courses}}
+
+{{#student}} {{^courses}}
+  <div class="text-center mt-5">
+    <div class="mb-4">
+      <i
+        class="bi bi-clock-history"
+        style="font-size: 4rem; color: #6c757d"
+      ></i>
+    </div>
+    <h4 class="text-muted mb-3">Aucune demande de cours</h4>
+    <p class="text-muted">
+      Vous n'avez fait aucune demande de cours pour le moment.
+    </p>
+    <button
+      class="btn btn-primary btn-lg mt-3"
+      type="button"
+      onclick="window.location.href='#OffresDeCours'"
+    >
+      Découvrir les offres de cours
+    </button>
+  </div>
+  {{/courses}} {{/student}} {{^student}}
+  <div class="text-center mt-5">
+    <div class="mb-4">
+      <i
+        class="bi bi-clock-history"
+        style="font-size: 4rem; color: #6c757d"
+      ></i>
+    </div>
+    <h4 class="text-muted mb-3">Aucune demande de cours</h4>
+    <p class="text-muted">
+      Vous n'avez fait aucune demande de cours pour le moment.
+    </p>
+    <button
+      class="btn btn-primary btn-lg mt-3"
+      type="button"
+      onclick="window.location.href='#OffresDeCours'"
+    >
+      Découvrir les offres de cours
+    </button>
+  </div>
+  {{/student}}
+</div>

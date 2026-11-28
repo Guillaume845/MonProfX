@@ -1,0 +1,280 @@
+<div class="d-flex flex-column align-items-center pt-5" style="min-height: 80vh;">
+
+
+
+
+
+    <!-- ... autres boutons ... -->
+
+    
+
+        <!-- Modal de confirmation suppression compte -->
+        <div class="modal fade" id="modalSupprimerCompte" tabindex="-1" aria-labelledby="modalSupprimerCompteLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalSupprimerCompteLabel">Supprimer mon compte</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-danger fw-bold">Cette action supprimera <u>définitivement</u> toutes vos données associées au compte, y compris vos contacts obtenus. Cette opération est irréversible.</p>
+                        <p>Êtes-vous sûr de vouloir continuer&nbsp;?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="button" class="btn btn-danger" id="btn-confirmer-suppression-compte">Valider</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <button type="button" class="btn btn-light border mb-4 px-4 py-3 d-flex align-items-center gap-3 profil-btn-responsive" id="btn-mon-profil">
+        <img id="mon-profil-photo" src="svg/avatar-default.svg" alt="Photo de profil" class="rounded-circle border" style="width: 48px; height: 48px; object-fit: cover;">
+        <div class="text-start">
+            <div class="fw-bold" id="mon-profil-nom">Mon profil</div>
+            <small class="text-muted">Voir toutes mes informations</small>
+        </div>
+    </button>
+
+        <button type="button" class="btn btn-primary btn-lg mb-4 px-5 py-3 profil-btn-responsive" onclick="window.location.hash = '#ModifierPhoto'">
+                Modifier ma photo de profil
+        </button>
+        <!--
+        <button type="button" class="btn btn-primary btn-lg mb-4 px-5 py-3" onclick="window.location.hash = '#ModifierCV'">
+                Uploader un CV
+        </button>
+        -->
+        <button type="button" class="btn btn-primary btn-lg mb-4 px-5 py-3 profil-btn-responsive" onclick="window.location.hash = '#ModifierDescription'">
+                Ajouter une description à mon profil
+        </button>
+
+        <button type="button" class="btn btn-outline-primary btn-lg mb-4 px-5 py-3 profil-btn-responsive" id="btn-modifier-mdp">
+                Modifier mon mot de passe
+        </button>
+
+        <button type="button" class="btn btn-outline-primary btn-lg mb-4 px-5 py-3 profil-btn-responsive" id="btn-modifier-phone">
+                Modifier mon numéro de téléphone
+        </button>
+
+        <button type="button" class="btn btn-outline-primary btn-lg mb-4 px-5 py-3 profil-btn-responsive" id="btn-modifier-location">
+            Modifier ma localisation
+        </button>
+
+        <div class="w-100 d-flex justify-content-center mb-3">
+        <button type="button" class="btn btn-danger btn-sm" id="btn-supprimer-compte">
+            Supprimer mon compte
+        </button>
+    </div>
+</div>
+
+<script>
+// Action bouton supprimer compte (toujours réactif même si le DOM change)
+function attachDeleteAccountModal() {
+    const btnSupprimer = document.getElementById('btn-supprimer-compte');
+    const modalEl = document.getElementById('modalSupprimerCompte');
+    if (btnSupprimer && modalEl) {
+        btnSupprimer.onclick = function () {
+            // Réinitialise le modal à chaque ouverture pour éviter les bugs d'état
+            if (window._modalSupprimerCompteInstance) {
+                window._modalSupprimerCompteInstance.dispose();
+            }
+            window._modalSupprimerCompteInstance = new bootstrap.Modal(modalEl);
+            window._modalSupprimerCompteInstance.show();
+        };
+    }
+    const btnConfirmer = document.getElementById('btn-confirmer-suppression-compte');
+    if (btnConfirmer) {
+        btnConfirmer.onclick = function () {
+            if (typeof supprimerMonCompte === 'function') {
+                supprimerMonCompte();
+            }
+        };
+    }
+}
+
+// Attacher au chargement initial et à chaque navigation si besoin
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', attachDeleteAccountModal);
+} else {
+    attachDeleteAccountModal();
+}
+    (function attachModifierProfilActions() {
+        // Bouton "Mon profil" (accès aux infos complètes)
+        const profileHandler = function () {
+            const role = (localStorage.getItem('role') || '').toLowerCase();
+            const me = localStorage.getItem('username') || '';
+            const token = localStorage.getItem('access_token') || '';
+            if (!me) {
+                showModal('Profil', "Veuillez vous reconnecter.", 'warning');
+                window.location.hash = '#login';
+                if (typeof route === 'function') route();
+                return;
+            }
+            if (!token) {
+                showModal('Profil', "Session expirée. Connectez-vous.", 'warning');
+                window.location.hash = '#login';
+                if (typeof route === 'function') route();
+                return;
+            }
+            if (role === 'professor') {
+                sessionStorage.setItem('profilprof', me);
+                window.location.hash = '#detailsProf';
+            } else if (role === 'student') {
+                sessionStorage.setItem('profileleve', me);
+                window.location.hash = '#detailsEleve';
+            } else {
+                showModal('Profil', "Rôle non reconnu. Connectez-vous pour voir vos informations.", 'warning');
+                window.location.hash = '#login';
+                if (typeof route === 'function') route();
+                return;
+            }
+            if (typeof route === 'function') route();
+        };
+        $(document)
+            .off('click.monprofil', '#btn-mon-profil')
+            .on('click.monprofil', '#btn-mon-profil', profileHandler);
+
+        const username = localStorage.getItem('username') || '';
+        if (username) {
+            $('#mon-profil-nom').text(username);
+        }
+        const image = localStorage.getItem('image') || '';
+        if (image) {
+            $('#mon-profil-photo').attr('src', image);
+        }
+
+        const pwdHandler = function () {
+            window.location.hash = '#forgotPassword';
+            if (typeof route === 'function') route();
+        };
+        $(document).off('click.modifierpwd', '#btn-modifier-mdp').on('click.modifierpwd', '#btn-modifier-mdp', pwdHandler);
+
+        const phoneHandler = function () {
+            if (typeof showInputModal !== 'function') {
+                                if (typeof window.showModal === 'function') {
+                                    window.showModal('Information', 'Fonction non disponible.', 'warning');
+                                }
+                return;
+            }
+
+            showInputModal(
+                'Modifier le téléphone',
+                '<p class="mb-2">Entrez votre nouveau numéro de téléphone.</p><small class="text-muted">Format attendu : chiffres uniquement, 8 à 15 caractères.</small>',
+                function (value) {
+                    const phone = (value || '').trim();
+                    if (!/^\d{8,15}$/.test(phone)) {
+                        showModal('Numéro invalide', 'Veuillez saisir 8 à 15 chiffres.', 'warning');
+                        return;
+                    }
+
+                    const access_token = localStorage.getItem('access_token');
+                    const username = localStorage.getItem('username');
+                    if (!access_token || !username) {
+                        showModal('Session requise', 'Veuillez vous reconnecter.', 'warning');
+                        window.location.hash = '#login';
+                        if (typeof route === 'function') route();
+                        return;
+                    }
+
+                    $.ajax({
+                        url: url + '/updatePhone.php',
+                        method: 'POST',
+                        data: { username, phone, access_token },
+                        success: function (resp) {
+                            try {
+                                resp = typeof resp === 'string' ? JSON.parse(resp) : resp;
+                            } catch (e) {}
+
+                            if (resp && resp.success) {
+                                showModal('Succès', resp.message || 'Numéro mis à jour.', 'success');
+                            } else {
+                                showModal('Erreur', (resp && resp.error) || 'Mise à jour impossible.', 'error');
+                            }
+                        },
+                        error: function (xhr) {
+                            showModal('Erreur', 'Connexion impossible (' + xhr.status + ').', 'error');
+                        },
+                    });
+                },
+                '0612345678'
+            );
+        };
+        $(document).off('click.modifierphone', '#btn-modifier-phone').on('click.modifierphone', '#btn-modifier-phone', phoneHandler);
+
+        const locationHandler = function () {
+            if (typeof showInputModal !== 'function') {
+                if (typeof window.showModal === 'function') {
+                    window.showModal('Information', 'Fonction non disponible.', 'warning');
+                }
+                return;
+            }
+
+            const role = (localStorage.getItem('role') || '').toLowerCase();
+            // Suggest 'Palaiseau/' as a default for professors, but do not force it
+            const defaultLoc = role === 'professor' ? 'Palaiseau/' : 'Adresse (optionnel)';
+            const username = localStorage.getItem('username') || '';
+            let initialValue = defaultLoc;
+            let pendingMsg = '';
+
+            if (role === 'professor' && username) {
+                // Check if a location change is pending admin approval
+                const access_token = localStorage.getItem('access_token');
+                $.ajax({
+                    url: url + '/getPendingProfileEdit.php',
+                    method: 'GET',
+                    data: { username, field: 'location', access_token }, // Ajout du token ici
+                    async: false, // block to ensure value is set before modal
+                    success: function (resp) {
+                        try { resp = typeof resp === 'string' ? JSON.parse(resp) : resp; } catch (e) {}
+                        if (resp && resp.pending && resp.proposed) {
+                            initialValue = resp.proposed;
+                            pendingMsg = '<div class="alert alert-warning mb-2">Une modification de localisation est en attente de validation par un administrateur. Vous pouvez la modifier ci-dessous.</div>';
+                        }
+                    }
+                });
+            }
+
+            showInputModal(
+                'Modifier la localisation',
+                pendingMsg + '<p class="mb-2">Renseignez votre adresse si vous comptez faire des cours en présentiel (255 caractères max).<br>Suggestion : <b>Palaiseau/</b> (modifiable)</p>',
+                function (value) {
+                    let location = (value || '').trim();
+                    if (location.length > 255) {
+                        showModal('Valeur invalide', '255 caractères maximum.', 'warning');
+                        return;
+                    }
+
+                    const access_token = localStorage.getItem('access_token');
+                    const username = localStorage.getItem('username');
+                    if (!access_token || !username) {
+                        showModal('Session requise', 'Veuillez vous reconnecter.', 'warning');
+                        window.location.hash = '#login';
+                        if (typeof route === 'function') route();
+                        return;
+                    }
+
+                    // Professors: use ModifierLocation.php for admin validation
+                    const endpoint = (role === 'professor') ? '/ModifierLocation.php' : '/updateLocation.php';
+
+                    $.ajax({
+                        url: url + endpoint,
+                        method: 'POST',
+                        data: { username, location, access_token },
+                        success: function (resp) {
+                            try { resp = typeof resp === 'string' ? JSON.parse(resp) : resp; } catch (e) {}
+                            if (resp && resp.success) {
+                                showModal('Succès', resp.message || resp.success || 'Localisation mise à jour.', 'success');
+                            } else {
+                                showModal('Erreur', (resp && resp.error) || 'Mise à jour impossible.', 'error');
+                            }
+                        },
+                        error: function (xhr) {
+                            showModal('Erreur', 'Connexion impossible (' + xhr.status + ').', 'error');
+                        },
+                    });
+                },
+                initialValue
+            );
+        };
+        $(document).off('click.modifierlocation', '#btn-modifier-location').on('click.modifierlocation', '#btn-modifier-location', locationHandler);
+    })();
+</script>

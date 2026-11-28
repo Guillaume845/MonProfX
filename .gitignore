@@ -1,0 +1,10 @@
+_site/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+# never commit runtime config or secrets
+*.env
+!frontend/js/app.env.example
+*.keystore

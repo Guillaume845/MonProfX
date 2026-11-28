@@ -1,0 +1,380 @@
+<div class="accordion mt-4" id="accordionCoursEleve">
+  <h2 class="mb-4">Les matières qui m'intéressent</h2>
+  {{#élève}} {{#matières}}
+  <div class="accordion-item shadow-sm mb-2">
+    <h2 class="accordion-header" id="heading{{id}}">
+      <button class="accordion-button collapsed fw-bold d-flex justify-content-between align-items-center" type="button"
+        data-bs-toggle="collapse" data-bs-target="#collapse{{id}}" aria-expanded="false" aria-controls="collapse{{id}}">
+        <span>
+          <i class="fas fa-book text-primary me-2"></i> {{course}}
+        </span>
+        <span class="ms-2"> <!-- <-- marge à gauche -->
+          {{#is_distanciel}}
+          <span class="badge bg-info text-dark"><i class="fas fa-laptop me-1"></i>Distanciel</span>
+          {{/is_distanciel}}
+          {{^is_distanciel}}
+          <span class="badge bg-success"><i class="fas fa-chalkboard-teacher me-1"></i>Présentiel</span>
+          {{/is_distanciel}}
+        </span>
+      </button>
+    </h2>
+
+    <div id="collapse{{id}}" class="accordion-collapse collapse" aria-labelledby="heading{{id}}"
+      data-bs-parent="#accordionCoursEleve">
+      <div class="accordion-body">
+        <h6 class="text-secondary mb-2">Mes objectifs dans cette matière :</h6>
+        <p id="description-{{id}}" class="mb-3">
+          {{#description}}{{description}}{{/description}}
+          {{^description}}<em>Aucune description précisée.</em>{{/description}}
+        </p>
+
+        <div class="d-flex justify-content-end gap-2">
+          <button class="btn btn-outline-primary btn-sm btn-modifier" type="button"
+            onclick="event.stopPropagation(); event.preventDefault(); sessionStorage.setItem('matière_courante', '{{course}}'); sessionStorage.setItem('formeCours', '{{is_distanciel}}'); sessionStorage.setItem('description_courante', '{{description}}');  window.location.hash = '#sModifierMatiere'; return false;""
+            title=" Modifier la description">
+            <i class="fas fa-edit me-1"></i> Modifier
+          </button>
+
+          <button class="btn btn-outline-danger btn-sm btn-supprimer" data-id="{{id}}" data-course="{{course}}"
+            title="Supprimer ce cours">
+            <i class="fas fa-trash me-1"></i> Supprimer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  {{/matières}}
+
+  {{^matières}}
+  <div class="alert alert-info text-center mt-3">
+    <i class="fas fa-info-circle me-2"></i> Aucun cours demandé pour le moment.
+  </div>
+  {{/matières}} {{/élève}}
+</div>
+
+
+
+
+
+<!-- Bouton Ajouter un cours -->
+<div class="d-flex justify-content-center mt-4 mb-5">
+  <button class="btn btn-primary btn-lg w-40" type="button" onclick="window.location.hash='#sAjouterMatiere'">
+    Ajouter un cours
+  </button>
+</div>
+</div>
+</div>
+
+<!-- Section des disponibilités -->
+<div class="row disponibilites-section">
+  <div class="col-12">
+    <h3 class="mb-3">Mes Disponibilités</h3>
+    <div id="planningContainer">
+      {{#élève}} {{#planning.length}}
+      <div class="table-responsive">
+        <table class="table table-striped table-hover">
+          <thead class="table-dark">
+            <tr>
+              <th>Jour</th>
+              <th>Heure de début</th>
+              <th>Heure de fin</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#planning}}
+            <tr>
+              <td><strong>{{day_of_week}}</strong></td>
+              <td>{{start_time}}</td>
+              <td>{{end_time}}</td>
+              <td>
+                <button class="btn btn-sm btn-outline-primary me-1"
+                  onclick="modifierPlanning('{{id}}', '{{day_of_week}}', '{{start_time}}', '{{end_time}}')">
+                  Modifier
+                </button>
+                <button class="btn btn-sm btn-outline-danger"
+                  onclick="supprimerPlanning('{{id}}', '{{day_of_week}}', '{{start_time}}', '{{end_time}}')">
+                  Supprimer
+                </button>
+              </td>
+            </tr>
+            {{/planning}}
+          </tbody>
+        </table>
+      </div>
+      {{/planning.length}} {{^planning.length}}
+      <div class="alert alert-info" role="alert">
+        <i class="bi bi-info-circle"></i> Aucune disponibilité définie pour le
+        moment.
+      </div>
+      {{/planning.length}} {{/élève}}
+    </div>
+
+    <!-- Bouton Ajouter une disponibilité -->
+    <div class="d-flex justify-content-center mt-3">
+      <button class="btn btn-success btn-lg" type="button" onclick="window.location.hash='#AjouterDisponibilite'">
+        Ajouter une disponibilité
+      </button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Modal de confirmation de suppression de disponibilité -->
+<div class="modal fade" id="confirmDeletePlanningModal" tabindex="-1" aria-labelledby="confirmDeletePlanningModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-danger text-white border-0">
+        <h5 class="modal-title" id="confirmDeletePlanningModalLabel">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          Confirmer la suppression
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <div class="mb-3">
+          <i class="bi bi-calendar-x text-danger" style="font-size: 3rem"></i>
+        </div>
+        <h6 class="mb-3">
+          Êtes-vous sûr de vouloir supprimer cette disponibilité ?
+        </h6>
+        <p class="text-muted mb-0" id="planningDetailsToDelete">
+          Cette action est irréversible.
+        </p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle me-2"></i>
+          Annuler
+        </button>
+        <button type="button" class="btn btn-danger px-4" id="confirmDeletePlanningBtn">
+          <i class="bi bi-trash3 me-2"></i>
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de notification de succès -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-success text-white border-0">
+        <h5 class="modal-title" id="successModalLabel">
+          <i class="bi bi-check-circle me-2"></i>
+          Succès
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <div class="mb-3">
+          <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem"></i>
+        </div>
+        <p class="mb-0" id="successMessage">Opération réalisée avec succès !</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal">
+          <i class="bi bi-check me-2"></i>
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de confirmation de suppression de matière -->
+<div class="modal fade" id="confirmDeleteMatiereModal" tabindex="-1" aria-labelledby="confirmDeleteMatiereModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-danger text-white border-0">
+        <h5 class="modal-title" id="confirmDeleteMatiereModalLabel">
+          <i class="bi bi-exclamation-triangle me-2"></i> Confirmer la suppression
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <div class="mb-3">
+          <i class="bi bi-trash3 text-danger" style="font-size: 3rem"></i>
+        </div>
+        <h6 class="mb-3">Êtes-vous sûr de vouloir supprimer cette matière ?</h6>
+        <p class="text-muted mb-0" id="matiereDetailsToDelete">Cette action est irréversible.</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-danger px-4" id="confirmDeleteMatiereBtn">
+          <i class="bi bi-trash3 me-2"></i> Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de succès -->
+<div class="modal fade" id="successMatiereModal" tabindex="-1" aria-labelledby="successMatiereModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-success text-white border-0">
+        <h5 class="modal-title" id="successMatiereModalLabel">
+          <i class="bi bi-check-circle me-2"></i> Succès
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <div class="mb-3">
+          <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem"></i>
+        </div>
+        <p class="mb-0" id="successMatiereMessage">Matière supprimée avec succès !</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal">
+          <i class="bi bi-check me-2"></i> OK
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+<style>
+  /* --- Section Matières --- */
+  #accordionCoursEleve {
+    margin-left: 20px; 
+  }
+
+  #accordionCoursEleve h2 {
+    margin-left: 10px; 
+  }
+
+  .disponibilites-section {
+    margin-left: 20px; /
+  }
+
+  .disponibilites-section h3 {
+    margin-left: 10px;
+  }
+
+
+  .accordion-button {
+    background-color: #f8f9fa;
+    border: none;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+  }
+
+  .accordion-button:not(.collapsed) {
+    background-color: #e9f2ff;
+    color: #0d6efd;
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  .accordion-item {
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .accordion-body {
+    background-color: #fff;
+    border-top: 1px solid #dee2e6;
+    border-radius: 0 0 10px 10px;
+  }
+
+  .btn-outline-primary:hover {
+    background-color: #0d6efd;
+    color: white;
+  }
+
+  .btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: white;
+  }
+</style>
+
+
+<script>
+$(document).ready(function() {
+    let matiereToDeleteBtn = null;
+    let courseToDelete = '';
+    let formeCoursToDelete = '';
+
+    // Ouvre le modal de confirmation.
+    // off/on : ce script est réinjecté à chaque visite ; sans le off() préalable
+    // un nouveau handler s'accumulerait à chaque fois (suppression en double).
+    $(document).off("click.sMesPrefSuppr").on("click.sMesPrefSuppr", ".btn-supprimer", function() {
+        matiereToDeleteBtn = $(this);
+        courseToDelete = matiereToDeleteBtn.data("course");
+        formeCoursToDelete = matiereToDeleteBtn.closest(".accordion-item").find(".accordion-button span span").text().trim();
+
+        $("#matiereDetailsToDelete").text(`Voulez-vous vraiment supprimer la matière "${courseToDelete}" ? Cette action est irréversible.`);
+        $("#confirmDeleteMatiereModal").modal("show");
+    });
+
+    // Confirme la suppression
+    $("#confirmDeleteMatiereBtn").on("click", function() {
+        const accessToken = localStorage.getItem("access_token");
+        const username = localStorage.getItem("username"); // Assure-toi que le username est stocké
+
+        if (!accessToken) {
+          if (typeof window.showModal === "function") {
+            window.showModal(
+              "Connexion requise",
+              "Vous devez être connecté pour supprimer une matière.",
+              "warning"
+            );
+          }
+            return;
+        }
+
+        $.ajax({
+            url: url + "/SupprimerMatiere.php",
+            method: "POST",
+            data: {
+                username: username,
+                course: courseToDelete,
+                forme_cours: formeCoursToDelete,
+                access_token: accessToken
+            },
+            success: function(response) {
+                try {
+                    const result = typeof response === "string" ? JSON.parse(response) : response;
+                    if (result.success) {
+                        $("#confirmDeleteMatiereModal").modal("hide");
+                        matiereToDeleteBtn.closest(".accordion-item").remove();
+
+                        $("#successMatiereMessage").text(result.message || "Matière supprimée avec succès !");
+                        $("#successMatiereModal").modal("show");
+                    } else {
+                      if (typeof window.showModal === "function") {
+                        window.showModal(
+                          "Erreur",
+                          "Erreur: " + (result.error || "Erreur inconnue"),
+                          "error"
+                        );
+                      }
+                    }
+                } catch(e) {
+                    if (typeof window.showModal === "function") {
+                      window.showModal(
+                        "Erreur",
+                        "Erreur de réponse du serveur.",
+                        "error"
+                      );
+                    }
+                }
+            },
+            error: function(xhr, status, error) {
+                  if (typeof window.showModal === "function") {
+                    window.showModal(
+                      "Erreur",
+                      "Erreur de connexion: " + error,
+                      "error"
+                    );
+                  }
+            }
+        });
+    });
+});
+</script>

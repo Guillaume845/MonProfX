@@ -1,0 +1,233 @@
+<div class="container py-3">
+  <h4>Modération des tâches</h4>
+
+  <div class="d-flex gap-2 flex-wrap mt-2">
+    <button id="btnShowAdminTasks" class="btn btn-sm btn-primary">Tâches</button>
+    <button id="btnShowAdminReports" class="btn btn-sm btn-outline-primary">Signalements</button>
+    <button id="btnShowAdminArchives" class="btn btn-sm btn-outline-secondary">Archives</button>
+  </div>
+
+  <div id="admin-tasks-section" class="mt-3">
+    <div id="admin-tasks-list" class="mt-3"></div>
+  </div>
+
+  <div id="admin-reports-section" class="mt-3" style="display:none;">
+    <div id="admin-reports-open" class="mt-3"></div>
+  </div>
+
+  <div id="admin-archives-section" class="mt-3" style="display:none;">
+    <div id="admin-reports-archived" class="mt-3"></div>
+  </div>
+</div>
+
+<script>
+  // Formate un horodatage "YYYY-MM-DD HH:MM:SS" avec le jour de la semaine (fr).
+  function formatDateFrJour(s) {
+    if (!s) return '';
+    var d = new Date(String(s).replace(' ', 'T'));
+    if (isNaN(d.getTime())) return s;
+    return d.toLocaleDateString('fr-FR', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })
+         + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+  (function() {
+    const token = localStorage.getItem('access_token');
+    if (!token) {
+      showModal('Session', 'Veuillez vous reconnecter.', 'warning');
+      window.location.hash = '#login';
+      if (typeof route==='function') route();
+      return;
+    }
+
+    const $tasksSection = document.getElementById('admin-tasks-section');
+    const $reportsSection = document.getElementById('admin-reports-section');
+    const $archivesSection = document.getElementById('admin-archives-section');
+    const $btnTasks = document.getElementById('btnShowAdminTasks');
+    const $btnReports = document.getElementById('btnShowAdminReports');
+    const $btnArchives = document.getElementById('btnShowAdminArchives');
+
+    function showSection(which) {
+      $tasksSection.style.display = which === 'tasks' ? '' : 'none';
+      $reportsSection.style.display = which === 'reports' ? '' : 'none';
+      $archivesSection.style.display = which === 'archives' ? '' : 'none';
+
+      $btnTasks.className = 'btn btn-sm ' + (which === 'tasks' ? 'btn-primary' : 'btn-outline-primary');
+      $btnReports.className = 'btn btn-sm ' + (which === 'reports' ? 'btn-primary' : 'btn-outline-primary');
+      $btnArchives.className = 'btn btn-sm ' + (which === 'archives' ? 'btn-secondary' : 'btn-outline-secondary');
+    }
+
+    $btnTasks.addEventListener('click', function(){ showSection('tasks'); });
+    $btnReports.addEventListener('click', function(){ showSection('reports'); loadReports(); });
+    $btnArchives.addEventListener('click', function(){ showSection('archives'); loadReports(); });
+
+    function renderTasks(tasks){
+      const container = document.getElementById('admin-tasks-list');
+      if (!tasks || tasks.length === 0) {
+        container.innerHTML = '<div class="alert alert-info">Aucune tâche en attente.</div>';
+        return;
+      }
+      const html = tasks.map(t => {
+        let details = '';
+        let p = null;
+        try { p = t.payload ? JSON.parse(t.payload) : null; } catch(e) { p = null; }
+
+        if (p && p.field === 'description') {
+          const oldText = (p.old || '').replace(/</g,'&lt;');
+          const newText = (p.new || '').replace(/</g,'&lt;');
+          details = `
+            <div class="row g-2 mt-2">
+              <div class="col-md-6">
+                <div class="border rounded p-2">
+                  <div class="fw-bold mb-1">Ancienne description</div>
+                  <div style="white-space: pre-wrap;">${oldText}</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="border rounded p-2 bg-light">
+                  <div class="fw-bold mb-1">Nouvelle description (proposée)</div>
+                  <div style="white-space: pre-wrap;">${newText}</div>
+                </div>
+              </div>
+            </div>`;
+        } else if (p && p.field === 'image') {
+          const oldImg = p.old_image || '';
+          const newImg = p.new_image || '';
+          const oldPreview = oldImg ? `<img src="${oldImg}" alt="ancienne" style="max-width:120px;max-height:120px;object-fit:cover;border:1px solid #ddd;border-radius:6px;"/>` : '<em>Aucune</em>';
+          const newPreview = newImg ? `<img src="${newImg}" alt="nouvelle" style="max-width:120px;max-height:120px;object-fit:cover;border:1px solid #ddd;border-radius:6px;"/>` : '<em>(vide)</em>';
+          details = `
+            <div class="row g-3 mt-2 align-items-center">
+              <div class="col-md-6">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="fw-bold" style="min-width:160px;">Ancienne photo</div>
+                  ${oldPreview}
+                </div>
+                <div class="text-muted small">Taille: ${p.old_len || 0} caractères</div>
+              </div>
+              <div class="col-md-6">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="fw-bold" style="min-width:160px;">Nouvelle photo (proposée)</div>
+                  ${newPreview}
+                </div>
+                <div class="text-muted small">Taille: ${p.new_len || 0} caractères</div>
+              </div>
+            </div>`;
+        } else {
+          details = `<pre class="mb-0" style="white-space: pre-wrap;">${(t.payload||'').replace(/</g,'&lt;')}</pre>`;
+        }
+
+        return `
+        <div class="card mb-2">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div><strong>Type:</strong> ${t.type}</div>
+                <div><strong>Utilisateur:</strong> ${t.actor_username}</div>
+                <div><small class="text-muted">${formatDateFrJour(t.created_at)}</small></div>
+              </div>
+              <div class="d-flex gap-2">
+                <button data-id="${t.id}" data-action="approve" class="btn btn-success btn-sm">Accepter</button>
+                <button data-id="${t.id}" data-action="reject" class="btn btn-outline-danger btn-sm">Rejeter</button>
+              </div>
+            </div>
+            ${details}
+          </div>
+        </div>`;
+      }).join('');
+      container.innerHTML = html;
+      container.querySelectorAll('button[data-action]').forEach(btn=>{
+        btn.addEventListener('click', function(){
+          const id = this.getAttribute('data-id');
+          const action = this.getAttribute('data-action');
+          $.post(url + '/adminTasks.php', { access_token: token, task_id: id, action: action }, function(res){
+            try { res = typeof res === 'string' ? JSON.parse(res) : res; } catch(e){}
+            if (res && res.success) {
+              loadTasks();
+            } else {
+              showModal('Erreur', (res && res.error) || 'Action impossible', 'error');
+            }
+          });
+        });
+      });
+    }
+    function loadTasks(){
+      $.post(url + '/adminTasks.php', { access_token: token }, function(res){
+        try { res = typeof res === 'string' ? JSON.parse(res) : res; } catch(e){}
+        renderTasks((res && res.tasks) || []);
+      });
+    }
+
+    function escapeHtml(s){
+      return String(s || '').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function renderReports(list, containerId, isArchived){
+      const container = document.getElementById(containerId);
+      if (!list || list.length === 0) {
+        container.innerHTML = '<div class="alert alert-info">Aucun signalement.</div>';
+        return;
+      }
+
+      const html = list.map(r => {
+        const typeLabel = r.report_type === 'payment_dispute' ? 'Cours annulé (paiement/remboursement)' : 'Signalement';
+        const cat = r.category || '';
+        const desc = escapeHtml(r.description || '');
+        const created = formatDateFrJour(r.created_at);
+        const meta = `Prof: <strong>${escapeHtml(r.professor_username||'')}</strong>, Élève: <strong>${escapeHtml(r.student_username||'')}</strong>`;
+        const sub = r.report_type === 'payment_dispute' ? `Paiement #${r.payment_id || ''}, Motif paiement: ${escapeHtml(r.reason || '')}` : `Motif: ${escapeHtml(cat)}`;
+
+        const btnArchive = isArchived ? '' : `<button data-type="${r.report_type}" data-id="${r.id}" data-action="archive" class="btn btn-outline-secondary btn-sm">Archiver</button>`;
+        const btnDelete = `<button data-type="${r.report_type}" data-id="${r.id}" data-action="delete" class="btn btn-outline-danger btn-sm">Supprimer</button>`;
+
+        return `
+        <div class="card mb-2">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div><strong>Type:</strong> ${typeLabel}</div>
+                <div>${meta}</div>
+                <div class="text-muted small">${escapeHtml(sub)}</div>
+                <div><small class="text-muted">${escapeHtml(created)}</small></div>
+              </div>
+              <div class="d-flex gap-2">${btnArchive}${btnDelete}</div>
+            </div>
+            <div class="mt-2" style="white-space: pre-wrap;">${desc}</div>
+          </div>
+        </div>`;
+      }).join('');
+
+      container.innerHTML = html;
+
+      container.querySelectorAll('button[data-action]').forEach(btn=>{
+        btn.addEventListener('click', function(){
+          const id = this.getAttribute('data-id');
+          const action = this.getAttribute('data-action');
+          const reportType = this.getAttribute('data-type');
+          $.post(url + '/adminReports.php', { access_token: token, id: id, action: action, report_type: reportType }, function(res){
+            try { res = typeof res === 'string' ? JSON.parse(res) : res; } catch(e){}
+            if (res && res.success) {
+              loadReports();
+            } else {
+              showModal('Erreur', (res && res.error) || 'Action impossible', 'error');
+            }
+          });
+        });
+      });
+    }
+
+    function loadReports(){
+      $.post(url + '/adminReports.php', { access_token: token }, function(res){
+        try { res = typeof res === 'string' ? JSON.parse(res) : res; } catch(e){}
+        if (res && res.success) {
+          renderReports(res.open || [], 'admin-reports-open', false);
+          renderReports(res.archived || [], 'admin-reports-archived', true);
+        } else {
+          const msg = (res && res.error) || 'Impossible de charger les signalements.';
+          document.getElementById('admin-reports-open').innerHTML = '<div class="alert alert-danger">'+escapeHtml(msg)+'</div>';
+          document.getElementById('admin-reports-archived').innerHTML = '<div class="alert alert-danger">'+escapeHtml(msg)+'</div>';
+        }
+      });
+    }
+
+    loadTasks();
+    showSection('tasks');
+  })();
+</script>

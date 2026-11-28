@@ -1,0 +1,232 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h4 class="mb-0">Ajouter une disponibilité</h4>
+        </div>
+        <div class="card-body">
+          <form id="ajouterDisponibiliteForm">
+            <div class="mb-3">
+              <label for="jour" class="form-label">Jour de la semaine</label>
+              <select class="form-select" id="jour" name="jour" required>
+                <option value="" disabled selected>Choisir un jour</option>
+                <option value="lundi">Lundi</option>
+                <option value="mardi">Mardi</option>
+                <option value="mercredi">Mercredi</option>
+                <option value="jeudi">Jeudi</option>
+                <option value="vendredi">Vendredi</option>
+                <option value="samedi">Samedi</option>
+                <option value="dimanche">Dimanche</option>
+              </select>
+              <small class="form-text text-muted">Sélectionnez le jour de disponibilité</small>
+            </div>
+
+            <div class="mb-3">
+              <label for="heureDebut" class="form-label">Heure de début *</label>
+              <input type="time" class="form-control" id="heureDebut" name="heureDebut" required />
+              <small class="form-text text-muted">*Heure de début de votre créneau de disponibilité</small>
+            </div>
+
+            <div class="mb-3">
+              <label for="heureFin" class="form-label">Heure de fin *</label>
+              <input type="time" class="form-control" id="heureFin" name="heureFin" required />
+              <small class="form-text text-muted">*Heure de fin de votre créneau de disponibilité</small>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+              <button type="button" class="btn btn-secondary me-md-2" onclick="window.location.hash = '#pMesCours'">
+                Annuler
+              </button>
+              <button type="submit" class="btn btn-success me-md-2">
+                Ajouter la disponibilité
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Gestion du formulaire
+  document
+    .getElementById("ajouterDisponibiliteForm")
+    .addEventListener("submit", function (e) {
+      e.preventDefault();
+      var accessToken = localStorage.getItem("access_token");
+      if (!accessToken) {
+        if (typeof window.showModal === "function") {
+          window.showModal(
+            "Connexion requise",
+            "Vous devez être connecté pour ajouter une disponibilité.",
+            "warning"
+          );
+        }
+        return;
+      }
+
+      const jour = document.getElementById("jour").value;
+      const heureDebut = document.getElementById("heureDebut").value.trim();
+      const heureFin = document.getElementById("heureFin").value.trim();
+
+      if (!jour || !heureDebut || !heureFin) {
+        if (typeof window.showModal === "function") {
+          window.showModal(
+            "Champs requis",
+            "Veuillez remplir tous les champs.",
+            "warning"
+          );
+        }
+        return;
+      }
+
+      // Vérification que l'heure de fin est après l'heure de début
+      if (heureDebut >= heureFin) {
+        if (typeof window.showModal === "function") {
+          window.showModal(
+            "Heure invalide",
+            "L'heure de fin doit être après l'heure de début.",
+            "warning"
+          );
+        }
+        return;
+      }
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Ajout en cours...";
+
+      const username = localStorage.getItem("username");
+
+      $.ajax({
+        url: url + "/ajouterDisponibilite.php",
+        method: "POST",
+        data: {
+          username: username,
+          jour: jour,
+          heureDebut: heureDebut,
+          heureFin: heureFin,
+          access_token: accessToken,
+        },
+        success: function (response) {
+          try {
+            const result =
+              typeof response === "string" ? JSON.parse(response) : response;
+            if (result.success) {
+              // Créer un toast de succès élégant
+              const successToast = `
+                <div class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                  <div class="d-flex">
+                    <div class="toast-body">
+                      <i class="bi bi-check-circle-fill me-2"></i>
+                      Disponibilité ajoutée avec succès !
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                  </div>
+                </div>
+              `;
+
+              // Ajouter le toast au conteneur
+              if (!$("#toast-container").length) {
+                $("body").append(
+                  '<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1060;"></div>'
+                );
+              }
+              $("#toast-container").append(successToast);
+
+              // Afficher le toast
+              const toastElement = $("#toast-container .toast").last()[0];
+              const toast = new bootstrap.Toast(toastElement);
+              toast.show();
+
+              // Rediriger après 1.5 secondes
+              setTimeout(() => {
+                const role = localStorage.getItem("role");
+                if (role === "professor") window.location.hash = "#pMesCours";
+                else window.location.hash = "#sMesPreferences";
+              }, 1500);
+            } else {
+              // Toast d'erreur
+              const errorToast = `
+                <div class="toast align-items-center text-bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                  <div class="d-flex">
+                    <div class="toast-body">
+                      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                      Erreur: ${result.error || "Erreur inconnue"}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                  </div>
+                </div>
+              `;
+
+              if (!$("#toast-container").length) {
+                $("body").append(
+                  '<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1060;"></div>'
+                );
+              }
+              $("#toast-container").append(errorToast);
+
+              const toastElement = $("#toast-container .toast").last()[0];
+              const toast = new bootstrap.Toast(toastElement);
+              toast.show();
+            }
+          } catch {
+            // Toast d'erreur de serveur
+            const errorToast = `
+              <div class="toast align-items-center text-bg-warning border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                  <div class="toast-body">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+                    Erreur de réponse du serveur
+                  </div>
+                  <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+              </div>
+            `;
+
+            if (!$("#toast-container").length) {
+              $("body").append(
+                '<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1060;"></div>'
+              );
+            }
+            $("#toast-container").append(errorToast);
+
+            const toastElement = $("#toast-container .toast").last()[0];
+            const toast = new bootstrap.Toast(toastElement);
+            toast.show();
+          }
+        },
+        error: function () {
+          // Toast d'erreur de connexion
+          const errorToast = `
+            <div class="toast align-items-center text-bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true">
+              <div class="d-flex">
+                <div class="toast-body">
+                  <i class="bi bi-wifi-off me-2"></i>
+                  Erreur de connexion au serveur
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+              </div>
+            </div>
+          `;
+
+          if (!$("#toast-container").length) {
+            $("body").append(
+              '<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1060;"></div>'
+            );
+          }
+          $("#toast-container").append(errorToast);
+
+          const toastElement = $("#toast-container .toast").last()[0];
+          const toast = new bootstrap.Toast(toastElement);
+          toast.show();
+        },
+        complete: function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Ajouter la disponibilité";
+        },
+      });
+    });
+</script>

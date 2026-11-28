@@ -1,0 +1,137 @@
+<!-- Modal pour voir les contre-propositions du professeur -->
+<div class="modal fade" id="studentViewSlotsModal" tabindex="-1" aria-labelledby="studentViewSlotsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="studentViewSlotsModalLabel">Créneaux proposés</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="studentProposedSlotsContent">
+          <!-- Contenu chargé dynamiquement -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+        <button type="button" class="btn btn-warning" id="studentCounterProposeBtn">
+          <i class="fas fa-reply"></i> Proposer 3 autres créneaux
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal pour l'étudiant contre-propose -->
+<div class="modal fade" id="studentCounterProposeModal" tabindex="-1" aria-labelledby="studentCounterProposeModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="studentCounterProposeModalLabel">Proposer 3 nouveaux créneaux</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle"></i> Sélectionnez <strong>3 créneaux d'une heure</strong> pendant les disponibilités du professeur (en vert).
+        </div>
+        
+        <div id="studentSelectedSlotsDisplay2" class="mb-3">
+          <h6>Créneaux sélectionnés (<span id="studentSlotCount2">0</span>/3):</h6>
+          <ul id="studentSelectedSlotsList2" class="list-group"></ul>
+        </div>
+        
+        <div class="row">
+          <div class="col-md-6">
+            <h6>Sélectionnez une date</h6>
+            <div id="studentCalendar2"></div>
+          </div>
+          
+          <div class="col-md-6">
+            <h6>Sélectionnez une heure, les disponibilités de l'autre sont en vert (à privilégier fortement)</h6>
+            <div id="studentSelectedDate2" class="alert alert-secondary mb-2">Aucune date sélectionnée</div>
+            <div id="studentTimeSlotGrid2" class="time-grid"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-primary" id="submitStudentCounterProposeBtn" disabled>Envoyer ma proposition</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Styles pour le calendrier de l'étudiant, alignés sur le professeur */
+  #studentCalendar2 { 
+    display: grid; 
+    grid-template-columns: repeat(7, 1fr); 
+    gap: 8px; 
+    margin-bottom: 20px; 
+  }
+  #studentCalendar2 .calendar-month-header { 
+    grid-column: 1 / -1; 
+    text-align: center; 
+    font-size: 1.2rem; 
+    font-weight: bold; 
+    padding: 15px; 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+    color: white; 
+    border-radius: 10px; 
+    margin-bottom: 10px; 
+  }
+  #studentCalendar2 .calendar-header { 
+    text-align: center; 
+    font-weight: bold; 
+    padding: 12px 5px; 
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); 
+    color: white; 
+    border-radius: 8px; 
+    font-size: 0.9rem; 
+  }
+  #studentCalendar2 .calendar-day { 
+    text-align: center; 
+    padding: 12px 8px; 
+    border: 2px solid #e0e0e0; 
+    cursor: pointer; 
+    border-radius: 10px; 
+    transition: all 0.3s; 
+    background: white; 
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+  }
+  #studentCalendar2 .calendar-day:hover:not(.disabled) { 
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); 
+    transform: translateY(-3px); 
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2); 
+  }
+  #studentCalendar2 .calendar-day.disabled { 
+    color: #ccc; 
+    cursor: not-allowed; 
+    background-color: #f8f9fa; 
+    opacity: 0.5; 
+  }
+  #studentCalendar2 .calendar-day.selected { 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+    color: white; 
+    font-weight: bold; 
+    transform: scale(1.05); 
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); 
+  }
+  #studentCalendar2 .calendar-day.has-availability {
+    background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+    border-color: #96e6a1;
+    box-shadow: 0 2px 8px rgba(150, 230, 161, 0.3);
+  }
+  #studentCalendar2 .calendar-day.has-availability:hover:not(.disabled) {
+    background: linear-gradient(135deg, #96e6a1 0%, #75d99f 100%);
+  }
+  #studentCalendar2 .calendar-day-number { 
+    font-size: 1.1rem; 
+    font-weight: bold; 
+  }
+  #studentCalendar2 .calendar-day-name { 
+    font-size: 0.75rem; 
+    color: #666; 
+    margin-top: 2px; 
+  }
+</style>
+

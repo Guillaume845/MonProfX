@@ -1,0 +1,161 @@
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Ajouter un cours</h4>
+                </div>
+                <div class="card-body">
+                    <form id="ajouterCoursForm">
+                        <div class="mb-3">
+                            <label for="matiere" class="form-label">Matière</label>
+                            <select class="form-select" id="matiere" name="matiere" required>
+                                <option value="" disabled selected>Choisir une matière</option>
+                                {{#liste_matieres}}
+                                <option value="{{.}}">{{.}}</option>
+                                {{/liste_matieres}}
+                            </select>
+                            <small class="form-text text-muted">Sélectionnez la matière du cours</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label id="descriptionLabel" for="descriptionInput" class="form-label">Vos objectifs dans cette matière</label>
+                            <textarea id="descriptionInput" class="form-control" rows="10" maxlength="2000"
+                                placeholder="Décrivez vos objectifs dans cette matière, les chapitres que vous voulez travailler, vos attentes ou toute autre chose que vous jugez utile d'être mis à la connaissance des enseignants "></textarea>
+                            <div class="form-text mt-1">Maximum 2000 caractères. <span
+                                    id="descCount"></span>
+                                caractères utilisés.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="formeCours" class="form-label">Forme du cours *</label>
+                            <select class="form-select" id="formeCours" name="formeCours" required>
+                                <option value="présentiel" selected>Présentiel</option>
+                                <option value="distanciel">Distanciel</option>
+                            </select>
+                            <small class="form-text text-muted">Choisissez la modalité de dispensation du cours</small>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="button" class="btn btn-secondary me-md-2"
+                                onclick="window.location.hash = '#sMesPreferences'">
+                                Annuler
+                            </button>
+                            <button type="submit" class="btn btn-primary me-md-2">
+                                Ajouter le cours
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const ta = document.getElementById('descriptionInput');
+        const count = document.getElementById('descCount');
+        if (!ta || !count) return;
+        function update() { count.textContent = ta.value.length; }
+        ta.addEventListener('input', update);
+        update();
+    })();
+    // Gestion du formulaire
+    document
+        .getElementById("ajouterCoursForm")
+        .addEventListener("submit", function (e) {
+            e.preventDefault();
+            var accessToken = localStorage.getItem("access_token");
+            if (!accessToken) {
+                if (typeof window.showModal === "function") {
+                    window.showModal(
+                        "Connexion requise",
+                        "Vous devez être connecté pour ajouter une matière.",
+                        "warning"
+                    );
+                }
+                window.location.hash = "#login";
+                return;
+            }
+
+            const matiere = document.getElementById("matiere").value;
+            const formeCours = document.getElementById("formeCours").value;
+            const description = document.getElementById("descriptionInput").value.trim();
+
+            if (!matiere || !formeCours) {
+                if (typeof window.showModal === "function") {
+                    window.showModal(
+                        "Champs requis",
+                        "Veuillez remplir tous les champs obligatoires.",
+                        "warning"
+                    );
+                }
+                return;
+            }
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Ajout en cours...";
+
+            const username = localStorage.getItem("username");
+
+            $.ajax({
+                url: url + "/AjouterMatiere.php",
+                method: "POST",
+                data: {
+                    username: username,
+                    course: matiere,
+                    forme_cours: formeCours,
+                    description: description,
+                    access_token: accessToken,
+                },
+                success: function (response) {
+                    try {
+                        const result =
+                            typeof response === "string" ? JSON.parse(response) : response;
+                        if (result.success) {
+                            const successAlert =
+                                '<div class="alert alert-success alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1060;">' +
+                                '<i class="bi bi-check-circle me-2"></i>Cours ajouté avec succès !' +
+                                '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                                "</div>";
+                            $("body").append(successAlert);
+                            setTimeout(() => {
+                                window.location.hash = "#sMesPreferences";
+                            }, 1000);
+                        } else {
+                            if (typeof window.showModal === "function") {
+                                window.showModal(
+                                    "Erreur",
+                                    "Erreur: " + (result.error || "Erreur inconnue"),
+                                    "error"
+                                );
+                            }
+                        }
+                    } catch {
+                        if (typeof window.showModal === "function") {
+                            window.showModal(
+                                "Erreur",
+                                "Erreur de réponse du serveur.",
+                                "error"
+                            );
+                        }
+                    }
+                },
+                error: function () {
+                    if (typeof window.showModal === "function") {
+                        window.showModal(
+                            "Erreur",
+                            "Erreur de connexion au serveur.",
+                            "error"
+                        );
+                    }
+                },
+                complete: function () {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "Ajouter le cours";
+                },
+            });
+        });
+</script>

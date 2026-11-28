@@ -1,0 +1,128 @@
+<ul class="list-group mon-menu mon-menu--flex">
+  <li class="list-group-item mon-bouton" id="admin-tasks-item" style="display:none;">
+    <a
+      href="#AdminTasks"
+      class="input-group flex-nowrap mb-3"
+      style="text-decoration: none; color: black; display: block"
+    >
+      <img src="svg/notifications.svg" class="profile-icon" />
+      <span style="font-size: 20px"> Gérer les tâches</span>
+      <div class="dessous-bouton">
+        Modérer les changements de profils (photo, description)
+      </div>
+    </a>
+  </li>
+  <li class="list-group-item mon-bouton" id="admin-visit-stats-item" style="display:none;">
+    <a
+      href="#AdminVisitStats"
+      class="input-group flex-nowrap mb-3"
+      style="text-decoration: none; color: black; display: block"
+    >
+      <img src="svg/notifications.svg" class="profile-icon" />
+      <span style="font-size: 20px"> Statistiques de visites</span>
+      <div class="dessous-bouton">
+        Suivi des visites du site (campagne)
+      </div>
+    </a>
+  </li>
+  <li class="list-group-item mon-bouton">
+    <a
+      href="#OffresDeCours"
+      class="input-group flex-nowrap mb-3"
+      style="text-decoration: none; color: black; display: block"
+    >
+      <img src="svg/calendar-symbol.svg" class="profile-icon" />
+      <span style="font-size: 20px"> Les offres de cours</span>
+      <div class="dessous-bouton">
+        Toutes les offres de cours actuellement en ligne
+      </div>
+    </a>
+  </li>
+  <li class="list-group-item mon-bouton">
+    <a
+      href="#pMesCours"
+      class="input-group flex-nowrap mb-3"
+      style="text-decoration: none; color: black; display: block"
+    >
+      <img src="svg/livre.svg" class="profile-icon" />
+      <span style="font-size: 20px"> Mes cours</span>
+      <div class="dessous-bouton">
+        Mes offres de cours et mes créneaux de disponibilité
+      </div>
+    </a>
+  </li>
+  <li class="list-group-item mon-bouton">
+    <a
+      href="#pDemandesCours"
+      class="input-group flex-nowrap mb-3"
+      style="text-decoration: none; color: black; display: block"
+    >
+      <img src="svg/notifications.svg" class="profile-icon" />
+      <span style="font-size: 20px"> Demandes reçues <span id="profSlotsBadge" class="badge bg-warning text-dark rounded-pill ms-1" style="display:none" title="Nouveaux créneaux proposés"><i class="fas fa-bell"></i></span><span id="profStudentAcceptedBadge" class="badge bg-success rounded-pill ms-1" style="display:none" title="Créneaux acceptés par les élèves"><i class="fas fa-check-circle"></i></span></span>
+      <div class="dessous-bouton">
+        Gérer les demandes de cours des élèves
+      </div>
+    </a>
+  </li>
+  <li class="list-group-item mon-bouton">
+    <a
+      href="#MesContacts"
+      class="input-group flex-nowrap mb-3"
+      style="text-decoration: none; color: black; display: block"
+    >
+      <img src="svg/student.svg" class="profile-icon" />
+      <span style="font-size: 20px"> Mes élèves </span>
+      <div class="dessous-bouton">
+        Contacts débloqués après paiement
+      </div>
+    </a>
+  </li>
+  <li class="list-group-item mon-bouton">
+    <a
+      href="#Messagerie"
+      class="input-group flex-nowrap mb-3"
+      style="text-decoration: none; color: black; display: block"
+    >
+      <img src="svg/message.svg" class="profile-icon" />
+      <span style="font-size: 20px"> Messagerie <span id="unreadConversationsBadge" class="badge bg-danger rounded-pill ms-2" style="display:none">0</span></span>
+    </a>
+  </li>
+   <!-- Spacer pushes the following items to the bottom as a group -->
+   <li class="list-group-item mon-menu-spacer" aria-hidden="true"></li>
+   <li class="list-group-item mon-bouton">
+    <a
+      href="#APropos"
+      class="input-group flex-nowrap mb-3"
+      style="text-decoration: none; color: black; display: block"
+    >
+      <img src="svg/question.svg" class="profile-icon" />
+      <span style="font-size: 20px">À Propos</span>
+      <div class="dessous-bouton">Présentation de l'application</div>
+    </a>
+  </li>
+  <li class="list-group-item mon-bouton">
+    <a
+      href="#Legal"
+      class="input-group flex-nowrap mb-3"
+      style="text-decoration: none; color: black; display: block"
+    >
+      <img src="svg/law.svg" class="profile-icon" />
+      <span style="font-size: 20px">Informations légales</span>
+      <div class="dessous-bouton">CGU/CGV • Mentions légales • Confidentialité</div>
+    </a>
+  </li>
+</ul>
+
+<script>
+  (function() {
+    try {
+      var isAdmin = (localStorage.getItem('is_admin') || '').toLowerCase() === 'true';
+      if (isAdmin) {
+        var el = document.getElementById('admin-tasks-item');
+        if (el) el.style.display = '';
+        var elStats = document.getElementById('admin-visit-stats-item');
+        if (elStats) elStats.style.display = '';
+      }
+    } catch (e) {}
+  })();
+</script>

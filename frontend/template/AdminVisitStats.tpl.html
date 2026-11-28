@@ -1,0 +1,83 @@
+<div class="container py-3">
+  <h4>Statistiques de visites</h4>
+  <p class="text-muted">
+    Compteur anonyme des visites du site (aucune donnée personnelle stockée).
+    Pour suivre une source précise (ex: un groupe Facebook), utilisez un lien du type
+    <code>https://monprofx.fr/?utm_source=facebook&utm_medium=post&utm_campaign=nom-du-groupe</code>.
+  </p>
+
+  <div id="visit-stats-content" class="mt-3">
+    <div class="text-muted">Chargement…</div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const token = localStorage.getItem('access_token');
+    if (!token) {
+      showModal('Session', 'Veuillez vous reconnecter.', 'warning');
+      window.location.hash = '#login';
+      if (typeof route === 'function') route();
+      return;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderTable(rows, columns) {
+      if (!rows || rows.length === 0) {
+        return '<div class="alert alert-info">Aucune donnée.</div>';
+      }
+      const head = columns.map(c => `<th>${escapeHtml(c.label)}</th>`).join('');
+      const body = rows.map(r => {
+        const cells = columns.map(c => `<td>${escapeHtml(r[c.key])}</td>`).join('');
+        return `<tr>${cells}</tr>`;
+      }).join('');
+      return `<div class="table-responsive"><table class="table table-sm table-striped">
+        <thead><tr>${head}</tr></thead>
+        <tbody>${body}</tbody>
+      </table></div>`;
+    }
+
+    $.post(url + '/adminVisitStats.php', { access_token: token }, function (res) {
+      try { res = typeof res === 'string' ? JSON.parse(res) : res; } catch (e) {}
+
+      const container = document.getElementById('visit-stats-content');
+      if (!res || !res.success) {
+        container.innerHTML = '<div class="alert alert-danger">' + escapeHtml((res && res.error) || 'Impossible de charger les statistiques.') + '</div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="row g-3 mb-4">
+          <div class="col-auto">
+            <div class="card"><div class="card-body">
+              <div class="text-muted small">Visites totales (depuis le lancement du suivi)</div>
+              <div style="font-size:28px;font-weight:bold;">${res.total}</div>
+            </div></div>
+          </div>
+        </div>
+
+        <h5>Visites par jour (30 derniers jours)</h5>
+        ${renderTable(res.by_day, [{ key: 'day', label: 'Date' }, { key: 'visits', label: 'Visites' }])}
+
+        <h5 class="mt-4">Par source (utm_source)</h5>
+        ${renderTable(res.by_source, [{ key: 'utm_source', label: 'Source' }, { key: 'visits', label: 'Visites' }])}
+
+        <h5 class="mt-4">Par campagne (utm_campaign)</h5>
+        ${renderTable(res.by_campaign, [{ key: 'utm_campaign', label: 'Campagne' }, { key: 'visits', label: 'Visites' }])}
+
+        <h5 class="mt-4">Principaux referrers</h5>
+        ${renderTable(res.top_referrers, [{ key: 'referrer', label: 'Referrer' }, { key: 'visits', label: 'Visites' }])}
+
+        <h5 class="mt-4">Pages consultées</h5>
+        ${renderTable(res.by_page, [{ key: 'path', label: 'Page' }, { key: 'visits', label: 'Visites' }])}
+      `;
+    }).fail(function (xhr) {
+      var msg = (xhr && xhr.responseJSON && xhr.responseJSON.error) || 'Impossible de contacter le serveur. Réessayez plus tard.';
+      document.getElementById('visit-stats-content').innerHTML =
+        '<div class="alert alert-danger">' + escapeHtml(msg) + '</div>';
+    });
+  })();
+</script>

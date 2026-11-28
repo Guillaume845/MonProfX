@@ -1,0 +1,102 @@
+<div class="container">
+    <!-- Zone de recadrage : ce que l'utilisateur voit dans le cercle sera exactement enregistré -->
+    <div class="row pt-4">
+        <div class="col text-center">
+            <!-- Message quand aucune image n'est sélectionnée -->
+            <div id="noImageMessage" class="alert alert-info">Aucune image sélectionnée</div>
+
+            <!-- Scène du recadreur -->
+            <div id="cropperStage"
+                 style="display:none; position:relative; width:300px; max-width:80vw; margin:0 auto;
+                        overflow:hidden; border-radius:12px; background:#1e1e1e;
+                        touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none;">
+                <img id="cropperImg" alt="Aperçu"
+                     style="position:absolute; top:0; left:0; transform-origin:0 0;
+                            pointer-events:none; -webkit-user-drag:none; user-drag:none;">
+                <!-- Masque circulaire : assombrit ce qui sera rogné -->
+                <div style="position:absolute; top:0; left:0; width:100%; height:100%;
+                            border-radius:50%; box-shadow:0 0 0 9999px rgba(0,0,0,0.5);
+                            border:2px solid rgba(255,255,255,0.85); pointer-events:none;
+                            box-sizing:border-box;"></div>
+            </div>
+
+            <!-- Aide + contrôle de zoom -->
+            <div id="cropperControls" style="display:none; max-width:300px; margin:0 auto;">
+                <p class="text-muted small mt-2 mb-1">
+                    Déplacez l'image et ajustez le zoom pour cadrer votre visage dans le cercle.
+                </p>
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fas fa-search-minus text-muted"></i>
+                    <input type="range" id="zoomRange" class="form-range flex-grow-1"
+                           min="1" max="4" step="0.01" value="1">
+                    <i class="fas fa-search-plus text-muted"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Les boutons d'action -->
+    <div class="row pt-4">
+        <div class="col text-center">
+            <button type="button" class="btn btn-primary" onclick="openCamera('camera')">Prendre une photo</button>
+        </div>
+    </div>
+
+    <div class="row pt-4">
+        <div class="col text-center">
+            <button type="button" class="btn btn-primary" onclick="openCamera('album')">Utiliser une photo de sa galerie</button>
+            <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleFileSelect(event)">
+        </div>
+    </div>
+
+    <div class="row pt-4">
+        <div class="col text-center">
+            <button type="button" class="btn btn-success" onclick="uploadImg()">Uploader la photo</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- Modal Succès -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title fw-bold"><i class="fas fa-check-circle me-2"></i>Succès</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p id="successMessage" class="mb-0"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Erreur -->
+<div class="modal fade" id="errorModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title fw-bold"><i class="fas fa-exclamation-triangle me-2"></i>Erreur</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p id="errorMessage" class="mb-0"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Info / Chargement -->
+<div class="modal fade" id="infoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold"><i class="fas fa-spinner fa-spin me-2"></i>Chargement</h5>
+      </div>
+      <div class="modal-body text-center">
+        <p id="infoMessage" class="mb-0"></p>
+      </div>
+    </div>
+  </div>
+</div>

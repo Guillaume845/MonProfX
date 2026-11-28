@@ -1,0 +1,164 @@
+<div class="input-group flex-nowrap mb-3">
+  <span class="input-group-text" id="addon-wrapping1">Login</span>
+  <input
+    id="login"
+    type="text"
+    style="background-color: #ffffa0"
+    class="form-control"
+    placeholder="Login"
+    aria-label="Username"
+    aria-describedby="addon-wrapping1"
+  />
+</div>
+<div class="form-text text-muted mb-3" style="margin-top: -0.5rem">
+  <span class="text-danger">*</span> Si cet identifiant est déjà utilisé, un
+  suffixe sera automatiquement ajouté (ex. « nom » → « nom1 »).
+</div>
+
+<div class="input-group flex-nowrap mb-3">
+  <span class="input-group-text" id="addon-wrapping2">Nom</span>
+  <input
+    id="nom"
+    type="text"
+    style="background-color: #ffffa0"
+    class="form-control"
+    placeholder="Nom"
+    aria-label=""
+    aria-describedby="addon-wrapping2"
+  />
+</div>
+
+<div class="input-group flex-nowrap mb-3">
+  <span class="input-group-text" id="addon-wrapping2">Prénom</span>
+  <input
+    id="prénom"
+    type="text"
+    style="background-color: #ffffa0"
+    class="form-control"
+    placeholder="Prénom"
+    aria-label=""
+    aria-describedby="addon-wrapping2"
+  />
+</div>
+
+<div class="input-group flex-nowrap mb-3">
+  <span class="input-group-text" id="addon-wrapping2">Mot de passe</span>
+  <input
+    id="mdp1"
+    type="password"
+    style="background-color: #ffffa0"
+    class="form-control"
+    placeholder="Mot de passe (minimum 8 caractères)"
+    minlength="8"
+    aria-label=""
+    aria-describedby="addon-wrapping2"
+  />
+  <button
+    class="btn btn-outline-secondary"
+    type="button"
+    onclick="togglePassword('mdp1', this)"
+    tabindex="-1"
+  >
+    <i class="bi bi-eye"></i>
+  </button>
+</div>
+
+<div class="input-group flex-nowrap mb-3">
+  <span class="input-group-text" id="addon-wrapping2"
+    >Confirmation du mot de passe</span
+  >
+  <input
+    id="mdp2"
+    type="password"
+    style="background-color: #ffffa0"
+    class="form-control"
+    placeholder="Confirmation du mot de passe"
+    minlength="8"
+    aria-label=""
+    aria-describedby="addon-wrapping2"
+  />
+  <button
+    class="btn btn-outline-secondary"
+    type="button"
+    onclick="togglePassword('mdp2', this)"
+    tabindex="-1"
+  >
+    <i class="bi bi-eye"></i>
+  </button>
+</div>
+
+<div class="input-group flex-nowrap mb-3">
+  <span class="input-group-text" id="addon-wrapping2">Email</span>
+  <input
+    id="email"
+    type="email"
+    style="background-color: #ffffa0"
+    class="form-control"
+    placeholder="Email"
+    aria-label=""
+    aria-describedby="addon-wrapping2"
+  />
+</div>
+<div class="form-text text-muted mb-3" style="margin-top: -0.5rem">
+  <span class="text-danger">*</span> Aucun spam : l'email sert à vous
+  authentifier et à suivre l'évolution de vos demandes de cours que vous ferez.
+</div>
+
+<div class="input-group flex-nowrap mb-3">
+  <span class="input-group-text" id="addon-wrapping2">Téléphone</span>
+  <input
+    id="phone"
+    type="tel"
+    style="background-color: #ffffa0"
+    class="form-control"
+    placeholder="Numéro de téléphone"
+    aria-label=""
+    aria-describedby="addon-wrapping2"
+  />
+</div>
+<div class="form-text text-muted mb-3" style="margin-top: -0.5rem">
+  <span class="text-danger">*</span> Numéro visible à titre indicatif pour les
+  professeurs une fois que vous aurez payé votre premier cours avec eux.
+</div>
+
+<div class="input-group flex-nowrap mb-3">
+  <span class="input-group-text" id="addon-wrapping2">Localisation</span>
+  <input
+    id="location"
+    type="text"
+    style="background-color: #ffffa0"
+    class="form-control"
+    placeholder="Adresse (optionnel)"
+    aria-label=""
+    aria-describedby="addon-wrapping2"
+    maxlength="255"
+  />
+</div>
+<div class="form-text text-muted mb-3" style="margin-top: -0.5rem">
+  <span class="text-danger">*</span> Renseignez votre adresse si vous comptez
+  faire des cours en présentiel.
+</div>
+
+<button
+  id="inscription"
+  type="button"
+  class="flex-nowrap mb-3 btn btn-primary btn-block"
+>
+  <span id="addon-wrapping2">S'inscrire</span>
+</button>
+
+<script>
+  function togglePassword(inputId, btn) {
+    var input = document.getElementById(inputId);
+    var icon = btn.querySelector("i");
+    if (input.type === "password") {
+      input.type = "text";
+      icon.classList.remove("bi-eye");
+      icon.classList.add("bi-eye-slash");
+    } else {
+      input.type = "password";
+      icon.classList.remove("bi-eye-slash");
+      icon.classList.add("bi-eye");
+    }
+  }
+</script>

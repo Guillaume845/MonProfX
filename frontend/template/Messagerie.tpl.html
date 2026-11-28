@@ -1,0 +1,116 @@
+<div class="container-fluid py-4">
+  <!-- Vue liste des conversations (visible par défaut) -->
+  <div id="conversations-view" class="row">
+    <div class="col-12">
+      <div class="card" style="height: calc(100vh - 150px)">
+        <div
+          class="card-header bg-primary text-white fw-bold d-flex align-items-center"
+        >
+          <i class="fas fa-comments me-2"></i>
+          Conversations
+        </div>
+        <ul
+          class="list-group list-group-flush overflow-auto"
+          style="height: calc(100% - 56px)"
+          id="conversationsList"
+        ></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vue conversation active (cachée par défaut) -->
+  <div id="chat-view" class="row" style="display: none">
+    <div class="col-12">
+      <div class="card" style="height: calc(100vh - 150px)">
+        <div
+          class="card-header bg-secondary text-white fw-bold d-flex align-items-center"
+        >
+          <button
+            id="back-to-conversations"
+            class="btn text-white p-2 me-2"
+            style="
+              background-color: rgba(255, 255, 255, 0.1);
+              border: 1px solid rgba(255, 255, 255, 0.2);
+              border-radius: 8px;
+              transition: all 0.2s ease;
+            "
+            onmouseover="this.style.backgroundColor='rgba(255,255,255,0.2)'"
+            onmouseout="this.style.backgroundColor='rgba(255,255,255,0.1)'"
+            title="Retour aux conversations"
+          >
+            <img
+              src="svg/sortie.svg"
+              alt="Retour"
+              style="width: 18px; height: 18px; filter: brightness(0) invert(1)"
+            />
+          </button>
+          <span id="currentConversationTitle">Conversation</span>
+        </div>
+        <div
+          class="card-body overflow-auto"
+          id="messagesContainer"
+          style="height: calc(100% - 120px)"
+        ></div>
+        <div class="card-footer d-flex">
+          <input
+            type="text"
+            id="messageInput"
+            class="form-control me-2"
+            placeholder="Écrire un message..."
+            disabled
+          />
+          <button id="sendBtn" class="btn btn-secondary" disabled>
+            Envoyer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Template Mustache pour un timestamp -->
+<script id="timestamp-template" type="x-tmpl-mustache">
+  <div class="text-center mb-3">
+    <small class="text-muted bg-light px-2 py-1 rounded">{{timestamp}}</small>
+  </div>
+</script>
+
+<!-- Template Mustache pour un message -->
+<script id="message-template" type="x-tmpl-mustache">
+  <div class="mb-2">
+    <div class="d-flex {{alignment}}">
+      <div class="p-2 rounded {{color}}" style="max-width: 70%;">
+        {{content}}
+      </div>
+    </div>
+    {{#showRead}}
+    <div class="d-flex {{alignment}} mt-1">
+      <div class="text-muted" style="font-size: 0.75rem; padding: 0 1rem;">Lu</div>
+    </div>
+    {{/showRead}}
+  </div>
+</script>
+
+<!-- Template Mustache pour une conversation -->
+<script id="conversation-template" type="x-tmpl-mustache">
+  {{#conversations}}
+    <li class="list-group-item list-group-item-action d-flex align-items-center py-3" style="cursor:pointer;" data-conversation-id="{{conversation_id}}">
+      <img
+        src="{{other_user_image}}"
+        alt="Photo de {{other_user}}"
+        class="rounded-circle me-3"
+        style="width: 50px; height: 50px; object-fit: cover; border: 2px solid rgba(255, 255, 255, 0.8);"
+      />
+      <div class="flex-grow-1">
+        <div class="fw-bold text-dark mb-1">{{other_user}}</div>
+        <div class="text-muted small" style="line-height: 1.3;">{{lastMessage}}</div>
+      </div>
+      <div class="d-flex flex-column align-items-end ms-3">
+        <span class="text-muted small mb-1">{{smartTime}}</span>
+        {{#unreadCount}}
+          <span class="badge bg-danger rounded-pill unread-count-badge">{{unreadCount}}</span>
+        {{/unreadCount}}
+      </div>
+    </li>
+  {{/conversations}}
+</script>

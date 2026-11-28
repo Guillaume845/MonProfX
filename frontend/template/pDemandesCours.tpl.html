@@ -1,0 +1,617 @@
+<!-- Modal pour voir et répondre aux créneaux proposés -->
+<div class="modal fade" id="timeSlotsResponseModal" tabindex="-1" aria-labelledby="timeSlotsResponseModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="timeSlotsResponseModalLabel">Créneaux proposés par l'élève</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="proposedSlotsContent">
+          <!-- Contenu chargé dynamiquement -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+        <button type="button" class="btn btn-warning" id="counterProposeBtn">
+          <i class="fas fa-reply"></i> Contre-proposer 3 créneaux
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal pour contre-proposer des créneaux -->
+<div class="modal fade" id="counterProposeModal" tabindex="-1" aria-labelledby="counterProposeModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="counterProposeModalLabel">Proposer 3 nouveaux créneaux</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle"></i> Sélectionnez <strong>3 créneaux d'une heure</strong> correspondant à vos disponibilités.
+        </div>
+        
+        <div id="profSelectedSlotsDisplay" class="mb-3">
+          <h6>Créneaux sélectionnés (<span id="profSlotCount">0</span>/3):</h6>
+          <ul id="profSelectedSlotsList" class="list-group"></ul>
+        </div>
+        
+        <div class="row">
+          <div class="col-md-6">
+            <h6>Sélectionnez une date</h6>
+            <div id="profCalendar"></div>
+          </div>
+          
+          <div class="col-md-6">
+            <h6>Sélectionnez une heure</h6>
+            <div id="profSelectedDate" class="alert alert-secondary mb-2">Aucune date sélectionnée</div>
+            <div id="profTimeSlotGrid" class="time-grid"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-primary" id="submitCounterProposeBtn" disabled>Envoyer ma contre-proposition</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid mt-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">
+          <i class="fas fa-inbox text-primary me-2"></i>
+          Demandes de cours reçues
+        </h2>
+      </div>
+
+      <div id="demandes-container">
+        {{#student}}
+        <div class="card mb-3 shadow-sm">
+          <div class="card-header bg-light d-flex align-items-center">
+            <img
+              src="{{student_image}}"
+              alt="Photo de {{student_first_name}}"
+              class="rounded-circle me-3"
+              style="
+                width: 50px;
+                height: 50px;
+                object-fit: cover;
+                border: 2px solid rgba(255, 255, 255, 0.8);
+              "
+            />
+            <a
+              href="#detailsProf"
+              class="prof-name-zone text-decoration-none"
+              onclick="event.stopPropagation(); event.preventDefault(); sessionStorage.setItem('profileleve', '{{username}}'); window.location.hash = '#detailsEleve'; route(); return false;"
+              style="
+                color: inherit;
+                font-weight: bold;
+                padding: 0.5rem 1rem;
+                border-radius: 8px;
+                margin-right: 1rem;
+                background-color: rgba(0, 0, 0, 0.05);
+                border: 1px solid rgba(0, 0, 0, 0.1);
+                transition: all 0.2s ease;
+                z-index: 10;
+                position: relative;
+              "
+              title="Cliquer pour voir le profil complet de {{student_first_name}}"
+            >
+              {{student_first_name}}
+              {{#contact_visible}} {{student_last_name}}{{/contact_visible}}
+            </a>
+          </div>
+
+          <div class="card-body">
+            {{#courses}}
+            <div
+              class="alert alert-info d-flex justify-content-between align-items-start mb-3 flex-column flex-md-row"
+            >
+              <div class="flex-grow-1">
+                <h6 class="mb-1">
+                  <i class="fas fa-book text-primary me-2"></i>
+                  {{course}}
+                  {{#has_unread_proposals}}<span class="badge bg-warning text-dark ms-2 slot-unread-badge" title="Nouveaux créneaux proposés"><i class="fas fa-bell"></i> Nouvelle proposition</span>{{/has_unread_proposals}}
+                </h6>
+                <p class="mb-2 text-muted" style="font-size: 0.9rem">
+                  <strong>Tarif :</strong> {{tarif}}€/heure
+                </p>
+
+                <!-- Objectifs de l'élève -->
+                <div class="mt-2 p-3 bg-light rounded border">
+                  <h6
+                    class="fw-bold mb-1"
+                    style="font-size: 0.95rem; color: #0d6efd"
+                  >
+                    Les objectifs de l'élève :
+                  </h6>
+                  <p class="mb-0" style="font-size: 0.9rem; color: #495057">
+                    {{#matiere_description}}{{matiere_description}}{{/matiere_description}}
+                    {{^matiere_description}}<em>Aucun objectif précisé.</em
+                    >{{/matiere_description}}
+                  </p>
+                </div>
+              </div>
+
+              <div class="mt-2 mt-md-0 d-flex gap-2 flex-wrap">
+                {{#is_pending}}
+                <button
+                  type="button"
+                  class="btn btn-info btn-sm btn-voir-creneaux"
+                  data-demande-id="{{id}}"
+                  data-course="{{course}}"
+                  data-username="{{username}}"
+                  title="Voir les créneaux proposés"
+                >
+                  <i class="fas fa-calendar-alt"></i> Voir créneaux
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger btn-sm btn-rejeter"
+                  data-demande-id="{{id}}"
+                  data-course="{{course}}"
+                  data-username="{{username}}"
+                  title="Rejeter la demande"
+                >
+                  <i class="fas fa-times"></i> Rejeter
+                </button>
+
+                <!--
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm btn-repondre"
+                  data-demande-id="{{id}}"
+                  data-course="{{course}}"
+                  data-username="{{username}}"
+                  title="Envoyer un message"
+                >
+
+                
+                 <i class="fas fa-reply"></i> Répondre
+                </button>
+
+                -->
+                {{/is_pending}} {{#is_rejected}}
+                <button
+                  type="button"
+                  class="btn btn-outline-danger btn-sm btn-supprimer-rejetee"
+                  data-demande-id="{{id}}"
+                  data-course="{{course}}"
+                  data-username="{{username}}"
+                  title="Supprimer définitivement cette demande rejetée"
+                >
+                  <i class="fas fa-trash"></i> Supprimer
+                </button>
+                {{/is_rejected}} {{#is_cancelled}}
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary btn-sm btn-supprimer-rejetee"
+                  data-demande-id="{{id}}"
+                  data-course="{{course}}"
+                  data-username="{{username}}"
+                  title="Supprimer définitivement cette demande annulée"
+                >
+                  <i class="fas fa-trash"></i> Supprimer
+                </button>
+                {{/is_cancelled}}
+              </div>
+
+              <div class="mt-2">
+                <span
+                  class="badge 
+                  {{#is_approved}}bg-success{{/is_approved}}
+                  {{#is_rejected}}bg-danger{{/is_rejected}}
+                  {{#is_cancelled}}bg-secondary{{/is_cancelled}}
+                  {{#is_pending}}bg-warning text-dark{{/is_pending}}"
+                >
+                  {{#is_approved}}<i class="fas fa-check me-1"></i
+                  >✅ Créneau trouvé{{/is_approved}} {{#is_rejected}}<i
+                    class="fas fa-times me-1"
+                  ></i
+                  >Rejetée{{/is_rejected}} {{#is_cancelled}}<i
+                    class="fas fa-ban me-1"
+                  ></i
+                  >Annulée par l'élève{{/is_cancelled}} {{#is_pending}}<i
+                    class="fas fa-clock me-1"
+                  ></i
+                  >En attente{{/is_pending}}
+                </span>
+              </div>
+              
+              {{#is_approved}}
+              <div class="alert alert-warning d-flex align-items-center mb-2" style="font-size:1rem;font-weight:600">
+                <i class="fas fa-video fa-lg me-2 text-primary"></i>
+                <span>Le <u>premier cours d'essai</u> est <b>en visioconférence</b> <span class="text-muted small">(sauf accord avec le professeur)</span>.</span>
+              </div>
+              <div class="alert alert-success mt-2 mb-0">
+                <strong>📅 Créneau confirmé :</strong> {{approved_date}} à {{approved_time}}<br/>
+                <em>En attente de paiement de l'élève...</em>
+              </div>
+              {{/is_approved}}
+            </div>
+            {{/courses}} {{^courses}}
+            <p class="text-muted mb-0">
+              <i class="fas fa-info-circle me-2"></i> Aucune demande de cours
+              pour cet élève.
+            </p>
+            {{/courses}}
+          </div>
+        </div>
+        {{/student}} {{^student}}
+        <div class="alert alert-info text-center">
+          <i class="fas fa-inbox fs-1 text-muted mb-3"></i>
+          <h4>Aucune demande reçue</h4>
+          <p class="mb-0">
+            Vous n'avez pas encore reçu de demandes de cours de la part des
+            étudiants.
+          </p>
+        </div>
+        {{/student}}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .card-body .bg-light {
+    background-color: #f8f9fa !important;
+  }
+
+  .card-body h6 {
+    font-size: 0.95rem;
+  }
+
+  .card-body p {
+    font-size: 0.9rem;
+  }
+
+  .card-body .badge {
+    font-size: 0.8rem;
+    padding: 5px 10px;
+  }
+  
+  /* Styles pour le calendrier du professeur */
+  #profCalendar { 
+    display: grid; 
+    grid-template-columns: repeat(7, 1fr); 
+    gap: 8px; 
+    margin-bottom: 20px; 
+  }
+  
+  #profCalendar .calendar-month-header { 
+    grid-column: 1 / -1; 
+    text-align: center; 
+    font-size: 1.2rem; 
+    font-weight: bold; 
+    padding: 15px; 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+    color: white; 
+    border-radius: 10px; 
+    margin-bottom: 10px; 
+  }
+  
+  #profCalendar .calendar-header { 
+    text-align: center; 
+    font-weight: bold; 
+    padding: 12px 5px; 
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); 
+    color: white; 
+    border-radius: 8px; 
+    font-size: 0.9rem; 
+  }
+  
+  #profCalendar .calendar-day { 
+    text-align: center; 
+    padding: 12px 8px; 
+    border: 2px solid #e0e0e0; 
+    cursor: pointer; 
+    border-radius: 10px; 
+    transition: all 0.3s; 
+    background: white; 
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+  }
+  
+  #profCalendar .calendar-day:hover:not(.disabled) { 
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); 
+    transform: translateY(-3px); 
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2); 
+  }
+  
+  #profCalendar .calendar-day.disabled { 
+    color: #ccc; 
+    cursor: not-allowed; 
+    background-color: #f8f9fa; 
+    opacity: 0.5; 
+  }
+  
+  #profCalendar .calendar-day.selected { 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+    color: white; 
+    font-weight: bold; 
+    transform: scale(1.05); 
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); 
+  }
+  
+  #profCalendar .calendar-day.has-availability {
+    background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+    border-color: #96e6a1;
+    box-shadow: 0 2px 8px rgba(150, 230, 161, 0.3);
+  }
+  
+  #profCalendar .calendar-day.has-availability:hover:not(.disabled) {
+    background: linear-gradient(135deg, #96e6a1 0%, #75d99f 100%);
+  }
+  
+  #profCalendar .calendar-day-number { 
+    font-size: 1.1rem; 
+    font-weight: bold; 
+  }
+  
+  #profCalendar .calendar-day-name { 
+    font-size: 0.75rem; 
+    color: #666; 
+    margin-top: 2px; 
+  }
+  
+  #profTimeSlotGrid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); 
+    gap: 12px; 
+    max-height: 400px; 
+    overflow-y: auto; 
+    padding: 10px; 
+  }
+  
+  #profTimeSlotGrid .time-slot { 
+    padding: 15px 10px; 
+    border: 2px solid #dee2e6; 
+    text-align: center; 
+    border-radius: 10px; 
+    cursor: pointer; 
+    transition: all 0.3s; 
+    background: white; 
+    font-weight: 500; 
+    font-size: 1rem; 
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+  }
+  
+  #profTimeSlotGrid .time-slot:hover:not(.unavailable):not(.past) { 
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); 
+    transform: translateY(-2px); 
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2); 
+  }
+  
+  #profTimeSlotGrid .time-slot.available { 
+    background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%); 
+    border-color: #28a745; 
+    color: #155724;
+  }
+  
+  #profTimeSlotGrid .time-slot.unavailable { 
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); 
+    color: #666; 
+    border-color: #ff9a76; 
+    opacity: 0.8; 
+  }
+  
+  #profTimeSlotGrid .time-slot.past { 
+    background: #f8d7da; 
+    color: #842029; 
+    cursor: not-allowed; 
+    opacity: 0.4; 
+  }
+  
+  #profTimeSlotGrid .time-slot.selected { 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+    color: white; 
+    font-weight: bold; 
+    transform: scale(1.05); 
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); 
+  }
+  
+  .time-slot-card {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .time-slot-card:hover {
+    background: #f8f9fa;
+  }
+</style>
+<script>
+// Variables globales pour la gestion de la négociation
+let currentRequestId = null;
+let currentStudentUsername = null;
+let profSelectedTimeSlots = [];
+let profSelectedCalendarDate = null;
+let profStudentAvailability = [];
+
+// 1. Fonction d'ouverture initiale (Voir les créneaux de l'élève)
+window.viewProposedSlots = function(requestId, courseName, studentUsername) {
+    currentRequestId = requestId;
+    currentStudentUsername = studentUsername;
+    
+    $.ajax({
+        url: url + "/negotiateTimeSlots.php",
+        method: "GET",
+        data: { 
+            access_token: localStorage.getItem('access_token'), 
+            request_id: requestId 
+        },
+        success: function(response) {
+            if (response.success) {
+                displayProposedSlots(response, courseName, studentUsername);
+                const modal = new bootstrap.Modal(document.getElementById('timeSlotsResponseModal'));
+                modal.show();
+            } else {
+            if (typeof window.showModal === 'function') {
+              window.showModal('Erreur', 'Erreur: ' + (response.error || 'Erreur inconnue'), 'danger');
+            }
+            }
+        }
+    });
+};
+
+// 2. Gestion du clic sur "Contre-proposer" (Le fix du bug est ici)
+// Garde-fou : ce template est réinjecté à chaque visite ; sans ce flag un
+// nouveau listener s'ajouterait à chaque fois (clic déclenché en double).
+// Le handler appelle openCounterProposeWorkflow() par son nom global, donc il
+// utilise toujours la dernière définition même lié une seule fois.
+if (!window.__pDemandesCounterBound) {
+    window.__pDemandesCounterBound = true;
+    document.addEventListener('click', function(e) {
+        if (e.target && e.target.id === 'counterProposeBtn') {
+            // Fermer le modal actuel
+            const modalEl = document.getElementById('timeSlotsResponseModal');
+            const modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (modalInstance) modalInstance.hide();
+
+            // Attendre 400ms pour laisser l'animation Bootstrap se finir
+            setTimeout(() => {
+                openCounterProposeWorkflow();
+            }, 400);
+        }
+    });
+}
+
+function openCounterProposeWorkflow() {
+    profSelectedTimeSlots = [];
+    profSelectedCalendarDate = null;
+    
+    // Charger les dispo de l'élève avant d'ouvrir
+    $.ajax({
+        url: url + "/getAvailability.php",
+        method: "GET",
+        data: { 
+            access_token: localStorage.getItem('access_token'), 
+            professor_username: currentStudentUsername 
+        },
+        success: function(response) {
+            profStudentAvailability = (response.success && response.availability) ? response.availability : [];
+            
+            // Générer les vues
+            generateProfCalendar();
+            updateProfSelectedSlotsDisplay();
+            
+            // Ouvrir le second modal
+            const cpModal = new bootstrap.Modal(document.getElementById('counterProposeModal'));
+            cpModal.show();
+        }
+    });
+}
+
+// 3. Génération du calendrier (Fix du rendu)
+function generateProfCalendar() {
+    const calendarDiv = document.getElementById('profCalendar');
+    if (!calendarDiv) return;
+    calendarDiv.innerHTML = '';
+    
+    const days = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    // Jour courant à Paris (pas le fuseau de l'appareil)
+    const tp = window.ParisDate.todayParts();
+    const today = new Date(tp.y, tp.mo - 1, tp.d);
+    today.setHours(0,0,0,0);
+
+    for (let i = 0; i < 28; i++) {
+        const date = new Date(today);
+        date.setDate(today.getDate() + i);
+        // Construire la date à partir des composants locaux (pas toISOString,
+        // qui convertit en UTC et décale d'un jour).
+        const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        const dayName = days[date.getDay()];
+        
+        const hasAvail = profStudentAvailability.some(s => s.day_of_week.toLowerCase() === dayName);
+
+        const dayEl = document.createElement('div');
+        dayEl.className = `calendar-day ${hasAvail ? 'has-availability' : ''} ${i === 0 ? 'disabled' : ''}`;
+        dayEl.innerHTML = `<strong>${date.getDate()}</strong>`;
+        
+        if (i > 0) {
+            dayEl.onclick = function() {
+                // Gestion de la sélection visuelle
+                document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('selected'));
+                dayEl.classList.add('selected');
+                
+                profSelectedCalendarDate = { date: dateStr, dayOfWeek: dayName };
+                renderProfTimeSlots(dateStr, dayName);
+            };
+        }
+        calendarDiv.appendChild(dayEl);
+    }
+}
+
+// 4. Rendu des heures (Grille horaire)
+function renderProfTimeSlots(dateStr, dayName) {
+    const grid = document.getElementById('profTimeSlotGrid');
+    grid.innerHTML = '';
+    
+    const rules = profStudentAvailability.filter(s => s.day_of_week.toLowerCase() === dayName);
+
+    for (let h = 8; h < 21; h++) {
+        const timeStr = `${String(h).padStart(2, '0')}:00:00`;
+        const isAvailable = rules.some(r => h >= parseInt(r.start_time) && h < parseInt(r.end_time));
+        const isSelected = profSelectedTimeSlots.some(s => s.date === dateStr && s.time === timeStr);
+
+        const slot = document.createElement('div');
+        slot.className = `time-slot ${isAvailable ? 'available' : 'unavailable'} ${isSelected ? 'selected' : ''}`;
+        slot.textContent = `${h}:00`;
+        
+        slot.onclick = function() {
+            toggleProfTimeSlot(dateStr, timeStr, `${h}:00`, slot);
+        };
+        grid.appendChild(slot);
+    }
+}
+
+function toggleProfTimeSlot(date, time, display, element) {
+    const index = profSelectedTimeSlots.findIndex(s => s.date === date && s.time === time);
+    if (index > -1) {
+        profSelectedTimeSlots.splice(index, 1);
+        element.classList.remove('selected');
+    } else {
+        if (profSelectedTimeSlots.length >= 3) {
+          if (typeof window.showInfoModal === 'function') {
+            window.showInfoModal('Choisissez 3 créneaux max.');
+          } else if (typeof window.showModal === 'function') {
+            window.showModal('Information', 'Choisissez 3 créneaux max.', 'warning');
+          }
+          return;
+        }
+        profSelectedTimeSlots.push({ date, time, displayTime: display });
+        element.classList.add('selected');
+    }
+    updateProfSelectedSlotsDisplay();
+}
+
+function updateProfSelectedSlotsDisplay() {
+    const list = document.getElementById('profSelectedSlotsList');
+    list.innerHTML = profSelectedTimeSlots.map((s, i) => `
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            ${window.ParisDate.date(s.date)} à ${s.displayTime}
+            <button class="btn btn-sm btn-danger" onclick="removeProfSlot(${i})">X</button>
+        </li>
+    `).join('');
+    
+    document.getElementById('profSlotCount').textContent = profSelectedTimeSlots.length;
+    document.getElementById('submitCounterProposeBtn').disabled = (profSelectedTimeSlots.length !== 3);
+}
+
+window.removeProfSlot = function(index) {
+    profSelectedTimeSlots.splice(index, 1);
+    updateProfSelectedSlotsDisplay();
+    // Rafraîchir la grille si une date est sélectionnée
+    if (profSelectedCalendarDate) {
+        renderProfTimeSlots(profSelectedCalendarDate.date, profSelectedCalendarDate.dayOfWeek);
+    }
+};
+</script>

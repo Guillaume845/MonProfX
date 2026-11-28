@@ -1,0 +1,290 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h4 class="mb-0">Modifier la disponibilité</h4>
+        </div>
+        <div class="card-body">
+          <form id="modifierDisponibiliteForm">
+            <div class="mb-3">
+              <label for="jour" class="form-label">Jour de la semaine</label>
+              <select class="form-select" id="jour" name="jour" required>
+                <option value="">Choisir un jour</option>
+                <option value="lundi">Lundi</option>
+                <option value="mardi">Mardi</option>
+                <option value="mercredi">Mercredi</option>
+                <option value="jeudi">Jeudi</option>
+                <option value="vendredi">Vendredi</option>
+                <option value="samedi">Samedi</option>
+                <option value="dimanche">Dimanche</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="heureDebut" class="form-label">Heure de début *</label>
+              <input type="time" class="form-control" id="heureDebut" name="heureDebut" required />
+            </div>
+
+            <div class="mb-3">
+              <label for="heureFin" class="form-label">Heure de fin *</label>
+              <input type="time" class="form-control" id="heureFin" name="heureFin" required />
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+              <button type="button" class="btn btn-secondary me-md-2" onclick="window.location.hash = '#pMesCours'">
+                Annuler
+              </button>
+              <button type="submit" class="btn btn-primary me-md-2">
+                Sauvegarder
+              </button>
+            </div>
+          </form>
+
+          <!-- Bouton de suppression séparé -->
+          <div class="mt-4 pt-3 border-top">
+            <div class="text-center">
+              <button type="button" id="supprimerDisponibiliteBtn" class="btn btn-outline-danger"
+                style="transition: all 0.3s ease">
+                <i class="bi bi-trash3 me-2"></i>
+                Supprimer définitivement cette disponibilité
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modale de confirmation de suppression -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-danger text-white border-0">
+        <h5 class="modal-title" id="confirmDeleteModalLabel">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          Confirmer la suppression
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <div class="mb-3">
+          <i class="bi bi-trash3 text-danger" style="font-size: 3rem"></i>
+        </div>
+        <h6 class="mb-3">
+          Êtes-vous sûr de vouloir supprimer cette disponibilité ?
+        </h6>
+        <p class="text-muted mb-0" id="disponibiliteDetails">
+          Cette action est irréversible.
+        </p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">
+          Annuler
+        </button>
+        <button type="button" class="btn btn-danger px-4" id="confirmDeleteBtn">
+          <i class="bi bi-trash3 me-2"></i>
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Remplissage des champs depuis sessionStorage
+    const planningID = sessionStorage.getItem("planningID");
+    const jour = sessionStorage.getItem("planningDay");
+    const heureDebut = sessionStorage.getItem("planningStartTime");
+    const heureFin = sessionStorage.getItem("planningEndTime");
+
+    if (jour && heureDebut && heureFin) {
+        $("#jour").val(jour);
+        $("#heureDebut").val(heureDebut);
+        $("#heureFin").val(heureFin);
+        $("#disponibiliteDetails").text(`${jour} de ${heureDebut} à ${heureFin}`);
+    }
+});
+
+// Gestion du formulaire via délégation.
+// off(...).on(...) : ce script est réinjecté à chaque visite de la page ;
+// sans le off() préalable, un nouveau handler s'accumulerait à chaque fois et
+// le formulaire serait soumis plusieurs fois (d'où le faux modal d'erreur).
+$(document).off("submit.modifDispo").on("submit.modifDispo", "#modifierDisponibiliteForm", function(e) {
+    e.preventDefault();
+
+    var accessToken = localStorage.getItem("access_token");
+  if (!accessToken) {
+    if (typeof window.showModal === "function") {
+      window.showModal(
+        "Connexion requise",
+        "Vous devez être connecté pour modifier une disponibilité.",
+        "warning"
+      );
+    }
+    window.location.hash = "#login";
+    return;
+  }
+
+    const planningID = sessionStorage.getItem("planningID");
+    const newJour = $("#jour").val();
+    const newHeureDebut = $("#heureDebut").val();
+    const newHeureFin = $("#heureFin").val();
+
+    if (!newJour || !newHeureDebut || !newHeureFin) {
+      if (typeof window.showModal === "function") {
+        window.showModal("Champs requis", "Veuillez remplir tous les champs.", "warning");
+      }
+      return;
+    }
+    if (newHeureDebut >= newHeureFin) {
+      if (typeof window.showModal === "function") {
+        window.showModal(
+          "Heures invalides",
+          "L'heure de fin doit être après l'heure de début.",
+          "warning"
+        );
+      }
+      return;
+    }
+
+    const submitBtn = $(this).find('button[type="submit"]');
+    submitBtn.prop("disabled", true).text("Sauvegarde...");
+
+    $.ajax({
+        url: url + "/modifierDisponibilite.php",
+        method: "POST",
+        data: {
+            planningID,
+            jour: newJour,
+            heureDebut: newHeureDebut,
+            heureFin: newHeureFin,
+            access_token: accessToken
+        },
+        success: function(response) {
+            try {
+                const result = typeof response === "string" ? JSON.parse(response) : response;
+                if (result.success) {
+                    const successAlert = 
+                        '<div class="alert alert-success alert-dismissible fade show" role="alert" style="position: fixed; top:20px; left:50%; transform:translateX(-50%); z-index:1060;">' +
+                        '<i class="bi bi-check-circle me-2"></i>Disponibilité modifiée avec succès !' +
+                        '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                        '</div>';
+                    $("body").append(successAlert);
+
+                    setTimeout(() => {
+                        const role = localStorage.getItem("role");
+                        if (role === "professor") window.location.hash = "#pMesCours";
+                        else window.location.hash = "#sMesPreferences";
+                    }, 1000);
+                } else {
+                  if (typeof window.showModal === "function") {
+                    window.showModal(
+                      "Erreur",
+                      "Erreur: " + (result.error || "Erreur inconnue"),
+                      "error"
+                    );
+                  }
+                }
+            } catch {
+                if (typeof window.showModal === "function") {
+                  window.showModal(
+                    "Erreur",
+                    "Erreur de réponse du serveur.",
+                    "error"
+                  );
+                }
+            }
+        },
+        error: function(xhr, status, error) {
+              if (typeof window.showModal === "function") {
+                window.showModal(
+                  "Erreur",
+                  "Erreur de connexion: " + error,
+                  "error"
+                );
+              }
+        },
+        complete: function() {
+            submitBtn.prop("disabled", false).text("Sauvegarder");
+        }
+    });
+});
+
+// Gestion de la suppression via délégation (off/on : voir commentaire ci-dessus)
+$(document).off("click.modifDispoSuppr").on("click.modifDispoSuppr", "#supprimerDisponibiliteBtn", function() {
+    $("#confirmDeleteModal").modal("show");
+});
+
+$(document).off("click.modifDispoConfirm").on("click.modifDispoConfirm", "#confirmDeleteBtn", function() {
+    var accessToken = localStorage.getItem("access_token");
+  if (!accessToken) {
+    if (typeof window.showModal === "function") {
+      window.showModal(
+        "Connexion requise",
+        "Vous devez être connecté pour supprimer une disponibilité.",
+        "warning"
+      );
+    }
+    window.location.hash = "#login";
+    return;
+  }
+
+    const planningID = sessionStorage.getItem("planningID");
+
+    $.ajax({
+        url: url + "/supprimerDisponibilite.php",
+        method: "POST",
+        data: { planningID, access_token: accessToken },
+        success: function(response) {
+            try {
+                const result = typeof response === "string" ? JSON.parse(response) : response;
+                if (result.success) {
+                    $("#confirmDeleteModal").modal("hide");
+
+                    const successAlert = 
+                        '<div class="alert alert-success alert-dismissible fade show" role="alert" style="position: fixed; top:20px; left:50%; transform:translateX(-50%); z-index:1060;">' +
+                        '<i class="bi bi-check-circle me-2"></i>Disponibilité supprimée avec succès !' +
+                        '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                        '</div>';
+                    $("body").append(successAlert);
+
+                    setTimeout(() => {
+                        const role = localStorage.getItem("role");
+                        if (role === "professor") window.location.hash = "#pMesCours";
+                        else window.location.hash = "#sMesPreferences";
+                    }, 1000);
+                } else {
+                    if (typeof window.showModal === "function") {
+                      window.showModal(
+                        "Erreur",
+                        "Erreur: " + (result.error || "Erreur inconnue"),
+                        "danger"
+                      );
+                    }
+                }
+            } catch {
+                if (typeof window.showModal === "function") {
+                  window.showModal(
+                    "Erreur",
+                    "Erreur de réponse du serveur.",
+                    "danger"
+                  );
+                }
+            }
+        },
+        error: function(xhr, status, error) {
+            if (typeof window.showModal === "function") {
+              window.showModal(
+                "Erreur de connexion",
+                "Erreur de connexion: " + error,
+                "danger"
+              );
+            }
+        }
+    });
+});
+</script>

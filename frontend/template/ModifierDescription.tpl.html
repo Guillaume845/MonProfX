@@ -1,0 +1,25 @@
+<div class="container py-5" style="max-width:800px;">
+  <h2 class="mb-4">Modifier ma description</h2>
+
+  <div class="mb-3">
+    <label id = "descriptionLabel" for="descriptionInput" class="form-label">Description (présentation du professeur)</label>
+    <textarea id="descriptionInput" class="form-control" rows="10" maxlength="2000" placeholder="Présentez-vous, vos matières, votre pédagogie, vos disponibilités...">{{description}}</textarea>
+    <div class="form-text mt-1">Maximum 2000 caractères. <span id="descCount">{{#description}}{{description.length}}{{/description}}{{^description}}0{{/description}}</span> caractères utilisés.</div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button id="descriptionText" class="btn btn-primary">Enregistrer la description</button>
+    <button class="btn btn-secondary" onclick="window.location.hash='#ModifierProfil'">Annuler</button>
+  </div>
+
+  <script>
+    (function(){
+      const ta = document.getElementById('descriptionInput');
+      const count = document.getElementById('descCount');
+      if (!ta || !count) return;
+      function update(){ count.textContent = ta.value.length; }
+      ta.addEventListener('input', update);
+      update();
+    })();
+  </script>
+</div>

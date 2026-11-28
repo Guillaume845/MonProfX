@@ -1,0 +1,141 @@
+<div class="container-fluid py-3 page-fill">
+  <ul class="list-group mon-menu mon-menu--flex">
+    <li
+      class="list-group-item mon-bouton"
+      id="admin-tasks-item"
+      style="display: none"
+    >
+      <a
+        href="#AdminTasks"
+        class="input-group flex-nowrap mb-3"
+        style="text-decoration: none; color: black; display: block"
+      >
+        <img src="svg/notifications.svg" class="profile-icon" />
+        <span style="font-size: 20px">Gérer les tâches</span>
+        <div class="dessous-bouton">Accès réservé aux administrateurs</div>
+      </a>
+    </li>
+    <li
+      class="list-group-item mon-bouton"
+      id="admin-visit-stats-item"
+      style="display: none"
+    >
+      <a
+        href="#AdminVisitStats"
+        class="input-group flex-nowrap mb-3"
+        style="text-decoration: none; color: black; display: block"
+      >
+        <img src="svg/notifications.svg" class="profile-icon" />
+        <span style="font-size: 20px">Statistiques de visites</span>
+        <div class="dessous-bouton">Accès réservé aux administrateurs</div>
+      </a>
+    </li>
+    <li class="list-group-item mon-bouton">
+      <a
+        href="#OffresDeCours"
+        class="input-group flex-nowrap mb-3"
+        style="text-decoration: none; color: black; display: block"
+      >
+        <img src="svg/livre.svg" class="profile-icon" />
+        <span style="font-size: 20px">Cours disponibles</span>
+        <div class="dessous-bouton">Toutes les offres</div>
+      </a>
+    </li>
+    <li class="list-group-item mon-bouton">
+      <a
+        href="#"
+        id="etapes-premier-cours-btn"
+        class="input-group flex-nowrap mb-3"
+        style="text-decoration: none; color: black; display: block"
+      >
+        <img src="svg/question.svg" class="profile-icon" />
+        <span style="font-size: 20px"
+          >Les étapes pour prendre son premier cours</span
+        >
+        <div class="dessous-bouton">
+          Un guide simple, étape par étape, pour bien démarrer
+        </div>
+      </a>
+    </li>
+    <!-- Spacer pushes the following items to the bottom as a group -->
+    <li class="list-group-item mon-menu-spacer" aria-hidden="true"></li>
+    <li class="list-group-item mon-bouton">
+      <a
+        href="#APropos"
+        class="input-group flex-nowrap mb-3"
+        style="text-decoration: none; color: black; display: block"
+      >
+        <img src="svg/question.svg" class="profile-icon" />
+        <span style="font-size: 20px">À Propos</span>
+        <div class="dessous-bouton">Présentation de l'application</div>
+      </a>
+    </li>
+    <li class="list-group-item mon-bouton">
+      <a
+        href="#Legal"
+        class="input-group flex-nowrap mb-3"
+        style="text-decoration: none; color: black; display: block"
+      >
+        <img src="svg/law.svg" class="profile-icon" />
+        <span style="font-size: 20px">Informations légales</span>
+        <div class="dessous-bouton">CGU/CGV • Mentions légales • Confidentialité</div>
+      </a>
+    </li>
+  </ul>
+
+  
+  <script>
+    (function () {
+      try {
+        var isAdmin =
+          (localStorage.getItem("is_admin") || "").toLowerCase() === "true";
+        if (isAdmin) {
+          var el = document.getElementById("admin-tasks-item");
+          if (el) el.style.display = "";
+          var elStats = document.getElementById("admin-visit-stats-item");
+          if (elStats) elStats.style.display = "";
+        }
+      } catch (e) {}
+    })();
+
+    (function () {
+      var btn = document.getElementById("etapes-premier-cours-btn");
+      if (!btn) return;
+
+      var montant = window.PAYMENT_AMOUNT_EURO || 10;
+
+      var etapes = [
+        "Créez votre compte. La consultation des offres de cours ne nécessite pas d'inscription, mais un compte est indispensable pour réserver un cours.",
+        "Choisissez un cours dans la liste des offres proposées par nos professeurs polytechniciens.",
+        "Faites une demande sur ce cours en proposant des créneaux pour votre premier cours d'essai. Le professeur pourra vous faire une contre-proposition de créneau.",
+        "Une fois les deux parties d'accord sur un créneau, le professeur s'engage à le respecter : il ne vous reste plus qu'à régler le cours.",
+        "Payez les " + montant + " € en ligne, de manière 100 % sécurisée via Stripe.",
+        "Dès le paiement effectué, vous accédez aux coordonnées du professeur et pouvez le contacter directement sur le site via la messagerie.",
+        "Pendant le cours, communiquez au professeur votre code à 4 chiffres (disponible dans « Mes professeurs ») afin de confirmer le bon déroulement de la séance.",
+        "Si le cours vous a plu, poursuivez votre apprentissage avec ce professeur : vous pouvez vous organiser et régler directement les séances suivantes ensemble. Vous pouvez également lui laisser un commentaire et un like si vous le souhaitez.",
+      ];
+
+      var items = etapes
+        .map(function (e) {
+          return '<li class="mb-2">' + e + "</li>";
+        })
+        .join("");
+
+      var body =
+        '<ol style="padding-left: 1.2rem; margin-bottom: 0; line-height: 1.5;">' +
+        items +
+        "</ol>";
+
+      btn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        if (typeof window.showModal === "function") {
+          window.showModal(
+            "Les étapes pour prendre son premier cours",
+            body,
+            "info"
+          );
+        }
+      });
+    })();
+  </script>
+</div>

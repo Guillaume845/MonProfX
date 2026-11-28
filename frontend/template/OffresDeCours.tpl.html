@@ -1,0 +1,436 @@
+<!-- Modal de sélection de créneaux -->
+{{> TimeSlotsModal}}
+
+<!-- Recherche -->
+<div class="mb-3">
+  <input
+    type="text"
+    id="accordionSearch"
+    class="form-control"
+    placeholder="Rechercher un professeur "
+  />
+</div>
+
+<!-- Filtres -->
+<div class="mb-3">
+  <div
+    class="w-100 p-3 mb-2 border rounded bg-secondary bg-opacity-25 d-flex align-items-center text-dark"
+    style="cursor: pointer; transition: background-color 0.3s ease"
+    type="button"
+    data-bs-toggle="collapse"
+    data-bs-target="#filterCollapse"
+    aria-expanded="false"
+    aria-controls="filterCollapse"
+    onmouseover="this.style.backgroundColor = '#dee2e6'"
+    onmouseout="this.style.backgroundColor = 'rgba(108, 117, 125, 0.25)'"
+  >
+    <span class="fw-bold">Filtrer</span>
+    <i class="bi bi-chevron-down ms-auto"></i>
+  </div>
+
+  <div class="collapse" id="filterCollapse">
+    <div class="card card-body d-flex flex-row gap-4" style="max-width: 800px">
+      <div>
+        <strong>Matières :</strong>
+        <form id="matieresFilterForm" class="d-flex flex-column mt-2">
+          <!-- Cases à cocher dynamiques -->
+        </form>
+      </div>
+      <div>
+        <strong>Format :</strong>
+        <form id="formatFilterForm" class="d-flex flex-column mt-2">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              value="présentiel"
+              id="format-presentiel"
+            />
+            <label class="form-check-label" for="format-presentiel"
+              >Présentiel</label
+            >
+          </div>
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              value="distanciel"
+              id="format-distanciel"
+            />
+            <label class="form-check-label" for="format-distanciel"
+              >Distanciel</label
+            >
+          </div>
+        </form>
+      </div>
+      <div>
+        <strong>Prix :</strong>
+        <div class="d-flex flex-column gap-2 mt-2">
+          <button id="sortPriceAsc" class="btn btn-outline-primary btn-sm">
+            ↑ Croissant
+          </button>
+          <button id="sortPriceDesc" class="btn btn-outline-primary btn-sm">
+            ↓ Décroissant
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Liste des professeurs -->
+<div class="accordion" id="accordionExample">
+  {{#prof}}
+  <div
+    class="accordion-item"
+    data-profil="{{first_name}} {{username}}"
+    data-firstname="{{first_name}}"
+    data-prof-username="{{username}}"
+    data-course="{{#courses}}{{course}},{{/courses}}"
+    data-price="{{#courses}}{{tarif}},{{/courses}}"
+    data-format="{{#courses}}{{forme_cours}},{{/courses}}"
+  >
+    <h2 class="accordion-header" id="heading{{sanitized_username}}">
+      <button
+        class="accordion-button collapsed d-flex align-items-center"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#collapse{{sanitized_username}}"
+        aria-expanded="false"
+        aria-controls="collapse{{sanitized_username}}"
+        style="position: relative"
+      >
+        <a
+          href="#detailsProf"
+          class="prof-image-zone"
+          onclick="event.stopPropagation(); event.preventDefault(); sessionStorage.setItem('profilprof', '{{username}}'); window.location.hash = '#detailsProf'; if(typeof window.route === 'function') window.route(); return false;"
+          style="z-index: 10; position: relative; cursor: pointer"
+          title="Cliquer pour voir le profil complet de {{first_name}}"
+        >
+          <img
+            src="{{image}}"
+            alt="Photo de {{first_name}}"
+            class="rounded-circle me-3"
+            style="
+              width: 50px;
+              height: 50px;
+              object-fit: cover;
+              border: 2px solid rgba(255, 255, 255, 0.8);
+            "
+          />
+        </a>
+
+        <div class="d-flex flex-column align-items-start" style="min-width: 0">
+          <a
+            href="#detailsProf"
+            class="prof-name-zone text-decoration-none"
+            onclick="event.stopPropagation(); event.preventDefault(); sessionStorage.setItem('profilprof', '{{username}}'); window.location.hash = '#detailsProf'; if(typeof window.route === 'function') window.route(); return false;"
+            style="
+              color: inherit;
+              font-weight: bold;
+              padding: 0.5rem 1rem;
+              border-radius: 8px;
+              margin-right: 1rem;
+              background-color: rgba(0, 0, 0, 0.05);
+              border: 1px solid rgba(0, 0, 0, 0.1);
+              transition: all 0.2s ease;
+              z-index: 10;
+              position: relative;
+              max-width: 100%;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            "
+            title="Cliquer pour voir le profil complet de {{first_name}}"
+          >
+            {{first_name}}
+          </a>
+
+          <span
+            class="small text-muted mt-1"
+            title="Localisation"
+            style="
+              z-index: 10;
+              position: relative;
+              max-width: 100%;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            "
+          >
+            📍 {{location}}
+          </span>
+        </div>
+
+        <span
+          class="ms-auto me-2 small"
+          style="z-index: 10; position: relative"
+        >
+          <span>
+            <span class="text-muted ms-2" title="Cours validés">
+              ✅ {{courses_given_count}}
+            </span>
+            <span
+              class="text-muted ms-2"
+              title="Cours annulés qu'importe la raison"
+            >
+              ❌ {{lapins_count}}
+            </span>
+          </span>
+          <br />
+          <span>
+            <span class="text-muted ms-2" title="likes">
+              👍 {{likes_count}}
+            </span>
+            <span class="text-muted ms-2" title="dislikes">
+              👎 {{dislikes_count}}
+            </span>
+          </span>
+        </span>
+      </button>
+    </h2>
+    <div
+      id="collapse{{sanitized_username}}"
+      class="accordion-collapse collapse"
+      aria-labelledby="heading{{sanitized_username}}"
+      data-bs-parent="#accordionExample"
+    >
+      <div class="accordion-body">
+        <div class="row g-3 mb-4">
+          {{#courses}}
+          <div
+            class="col-md-6 col-lg-4 course-item"
+            data-course="{{course}}"
+            data-format="{{forme_cours}}"
+            data-price="{{tarif}}"
+          >
+            <div class="card course-card h-100 shadow-sm border-0">
+              <div class="card-body d-flex flex-column">
+                <div
+                  class="d-flex justify-content-between align-items-start mb-3"
+                >
+                  <div class="d-flex flex-column">
+                    <h6 class="card-title text-primary mb-1 fw-bold">
+                      {{course}}
+                    </h6>
+                    <div class="mb-0">
+                      {{#is_distanciel}}<span class="badge bg-info text-dark"
+                        ><i class="fas fa-laptop me-1"></i>Distanciel</span
+                      >{{/is_distanciel}}{{^is_distanciel}}<span
+                        class="badge bg-success"
+                        ><i class="fas fa-chalkboard-teacher me-1"></i
+                        >Présentiel</span
+                      >{{/is_distanciel}}
+                    </div>
+                  </div>
+                  <span class="badge bg-warning text-dark fs-6 px-3 py-2"
+                    >{{tarif}}€/h</span
+                  >
+                </div>
+                <div class="text-muted mb-3 small">
+                  <i class="fas fa-user-tie me-2"></i>{{../first_name}}
+                  {{#../location}}<span class="ms-3"
+                    ><i class="fas fa-map-marker-alt me-1"></i
+                    >{{../location}}</span
+                  >{{/../location}}
+                </div>
+                <!-- Bouton demande uniquement visible pour les étudiants -->
+                <div
+                  id="demande-btn-{{id}}"
+                  style="display: none"
+                  class="mt-auto"
+                >
+                  <button
+                    class="btn btn-primary w-100 btn-demander-cours"
+                    data-course-id="{{id}}"
+                    data-course="{{course}}"
+                    data-prof="{{../first_name}}"
+                    data-prof-username="{{../username}}"
+                    data-prof-email="{{../email}}"
+                    data-tarif="{{tarif}}"
+                    title="Faire une demande pour ce cours"
+                  >
+                    <i class="fas fa-paper-plane me-2"></i>
+                    Faire une demande
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          {{/courses}}
+        </div>
+      </div>
+    </div>
+  </div>
+  {{/prof}}
+</div>
+
+<style>
+  .course-card {
+    transition: all 0.3s ease;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  }
+
+  .course-item {
+    transition: all 0.3s ease;
+  }
+
+  .course-item[style*="display: none"] {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  .course-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+  }
+
+  .course-card .card-body {
+    padding: 1.5rem;
+  }
+
+  .course-card .card-title {
+    font-size: 1.1rem;
+    line-height: 1.3;
+  }
+
+  .course-card .badge {
+    border-radius: 25px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-demander-cours {
+    border-radius: 25px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.85rem;
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, #2980b9 0%, #236fa0 100%);
+    border: none;
+    transition: all 0.3s ease;
+  }
+
+  .btn-demander-cours:hover {
+    background: linear-gradient(135deg, #236fa0 0%, #1f5f8a 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(41, 128, 185, 0.4);
+  }
+
+  .btn-outline-primary {
+    border-radius: 25px;
+    font-weight: 600;
+    padding: 0.75rem 2rem;
+    transition: all 0.3s ease;
+  }
+
+  .btn-outline-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(41, 128, 185, 0.3);
+  }
+
+  .accordion-button {
+    font-size: 1.1rem;
+    border-radius: 12px 12px 0 0;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  }
+
+  .accordion-button:not(.collapsed) {
+    background: linear-gradient(135deg, #2980b9 0%, #236fa0 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(41, 128, 185, 0.3);
+  }
+
+  .prof-name-zone {
+    transition: all 0.2s ease;
+    display: inline-block;
+  }
+
+  .prof-name-zone:hover {
+    background-color: rgba(41, 128, 185, 0.15) !important;
+    border-color: rgba(41, 128, 185, 0.3) !important;
+    text-decoration: none !important;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .accordion-button:not(.collapsed) .prof-name-zone {
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    border-color: rgba(255, 255, 255, 0.9) !important;
+    color: #000000 !important;
+  }
+
+  .accordion-button:not(.collapsed) .prof-name-zone:hover {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    border-color: rgba(255, 255, 255, 1) !important;
+    color: #000000 !important;
+  }
+
+  .accordion-item {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .accordion-body {
+    background: #ffffff;
+    border-radius: 0 0 12px 12px;
+  }
+
+  /* Animation pour l'apparition des cartes */
+  .course-card {
+    animation: fadeInUp 0.5s ease-out;
+    animation-fill-mode: both;
+  }
+
+  .course-card:nth-child(1) {
+    animation-delay: 0.1s;
+  }
+  .course-card:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .course-card:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .course-card:nth-child(4) {
+    animation-delay: 0.4s;
+  }
+  .course-card:nth-child(5) {
+    animation-delay: 0.5s;
+  }
+  .course-card:nth-child(6) {
+    animation-delay: 0.6s;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Style pour les badges de prix */
+  .bg-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+  }
+
+  /* Responsive design */
+  @media (max-width: 768px) {
+    .course-card .card-body {
+      padding: 1rem;
+    }
+
+    .btn-demander-cours {
+      font-size: 0.8rem;
+      padding: 0.6rem 1.2rem;
+    }
+  }
+</style>

@@ -1,0 +1,220 @@
+<div class="container py-3">
+  <div class="d-flex align-items-center mb-3">
+    <i class="fas fa-user-friends fa-lg text-primary me-2"></i>
+    <div>
+      <h4 class="mb-0">{{title}}</h4>
+      <p class="text-muted small mb-0">{{subtitle}}</p>
+    </div>
+  </div>
+
+  {{#loading}}
+  <div class="text-center my-4">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="text-muted mt-2">Chargement des contacts...</p>
+  </div>
+  {{/loading}} {{#has_contacts}}
+  <div class="row g-2">
+    {{#contacts}}
+    <div class="col-12 col-md-8 col-lg-6 mx-auto">
+      <div class="card shadow-sm mb-2">
+        <div
+          class="card-header bg-light d-flex align-items-center gap-3 justify-content-between py-2"
+        >
+          <div class="d-flex align-items-center gap-2">
+            <img
+              src="{{#image}}{{image}}{{/image}}{{^image}}svg/avatar-default.svg{{/image}}"
+              alt="Avatar"
+              class="rounded-circle paid-contact-profile"
+              data-username="{{username}}"
+              style="
+                width: 32px;
+                height: 32px;
+                object-fit: cover;
+                cursor: pointer;
+              "
+              onerror="this.src='svg/avatar-default.svg'"
+            />
+            <div class="d-flex flex-column">
+              <a
+                href="#"
+                class="paid-contact-profile text-decoration-none fw-bold"
+                data-username="{{username}}"
+                style="font-size: 0.9rem"
+              >
+                {{first_name}} {{last_name}}
+              </a>
+              <small class="text-muted">@{{username}}</small>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            {{#has_unread}}
+            <span class="badge bg-danger badge-sm">
+              {{unread_count}} <i class="fas fa-bell"></i>
+            </span>
+            {{/has_unread}}
+          </div>
+        </div>
+
+        <div class="card-body py-2">
+          <!-- Infos principales toujours visibles -->
+          {{#phone}}
+          <div class="small mb-1">
+            <i class="fas fa-phone-alt me-2 text-success"></i>{{phone}}
+          </div>
+          {{/phone}}
+          {{#paid_at}}
+          <div class="text-muted small mb-1">
+            Paiement confirmé : {{paid_at}}
+          </div>
+          {{/paid_at}}
+          {{#course_datetime_formatted}}
+          <div class="small mb-2">
+            <i class="fas fa-calendar-alt me-2 text-primary"></i><strong>Date du premier cours :</strong> {{course_datetime_formatted}}
+          </div>
+          {{/course_datetime_formatted}}
+          {{#first_course_name}}
+          <div class="small mb-2">
+            <i class="fas fa-book me-2 text-primary"></i><strong>Matière du premier cours :</strong> {{first_course_name}}
+          </div>
+          {{/first_course_name}}
+
+          <!-- Bouton messagerie principal -->
+          <div class="mt-2 mb-2 d-flex justify-content-center">
+            <button type="button" class="btn btn-success btn-open-messagerie" data-target-username="{{username}}" style="padding: 8px 20px; font-size: 14px; font-weight: 600; border-radius: 8px; border: none;">
+              💬 Messagerie
+            </button>
+          </div>
+          
+          {{#show_code_block}}{{#course_validation_code}}
+          <div class="text-center mb-2">
+            <div class="small text-muted mb-1">Code de validation</div>
+            <div class="alert alert-light p-2 mx-auto" style="border: 2px solid #007bff; background: #f8f9fa; max-width: 250px;">
+              <div style="font-size: 36px; font-weight: 800; letter-spacing: 4px; color: #007bff;">{{course_validation_code}}</div>
+              <div class="mt-1 d-flex justify-content-between align-items-center">
+                <div>
+                  {{#is_validated}}<span class="badge bg-success" style="font-size: 10px;">VALIDÉ ✓</span>{{/is_validated}}
+                  {{^is_validated}}<span class="badge bg-warning" style="font-size: 10px;">EN ATTENTE</span>{{/is_validated}}
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline-info btn-sm btn-course-code-info"
+                  style="border-radius: 15px; font-size: 10px;"
+                >
+                  <i class="fas fa-info-circle me-1"></i>Infos
+                </button>
+              </div>
+            </div>
+          </div>
+          {{/course_validation_code}}{{/show_code_block}}
+
+            {{#show_validate_block}}
+            <div class="alert alert-info mt-2 mb-2" style="font-size: 13px;">
+              <div><strong>Validation du cours</strong> : demandez impérativement le code 4 chiffres à l'élève une fois que le cours commence (environ à la moitié). C'est la seule preuve que vous ayez bien donné ce cours. En cas d'annulation avec remboursement, cela peut impacter le référencement sur la plateforme.</div>
+              {{#course_datetime_formatted}}
+              <div class="mt-1"><i class="fas fa-calendar-alt me-1 text-primary"></i><strong>Premier cours d'essai (en visioconférence) :</strong> {{course_datetime_formatted}}</div>
+              {{/course_datetime_formatted}}
+              <button class="btn btn-primary btn-sm mt-2 btn-validate-course-code" data-payment-id="{{payment_id}}">Saisir le code</button>
+            </div>
+            {{/show_validate_block}}
+
+            {{#show_auto_capture_message_student}}
+            <div class="alert alert-info mt-2 mb-2" style="font-size: 13px;">
+              <div><strong>Paiement finalisé</strong> : 24h après le cours se sont écoulés sans que vous n'ayez demandé de remboursement. Le paiement a donc été capturé.</div>
+              {{#course_datetime_formatted}}
+              <div class="mt-1"><i class="fas fa-calendar-alt me-1 text-primary"></i><strong>Premier cours :</strong> {{course_datetime_formatted}}</div>
+              {{/course_datetime_formatted}}
+              <div class="mt-2">Merci de laisser un avis au professeur et pensez à réserver un prochain cours si tout s'est bien passé.</div>
+            </div>
+            {{/show_auto_capture_message_student}}
+
+            {{#show_completed_validated_message_student}}
+            <div class="alert alert-success mt-2 mb-2" style="font-size: 13px;">
+              <div><strong>Cours validé</strong> : le professeur a validé votre code pendant le cours. Le paiement est finalisé.</div>
+              {{#course_datetime_formatted}}
+              <div class="mt-1"><i class="fas fa-calendar-alt me-1 text-primary"></i><strong>Premier cours :</strong> {{course_datetime_formatted}}</div>
+              {{/course_datetime_formatted}}
+              <div class="mt-2">N'hésitez pas à laisser un avis et à planifier de nouvelles séances.</div>
+            </div>
+            {{/show_completed_validated_message_student}}
+
+            {{#show_auto_capture_message_professor}}
+            <div class="alert alert-info mt-2 mb-2" style="font-size: 13px;">
+              <div><strong>Paiement capturé</strong> : 24h après le cours sans demande de remboursement de l'élève, le paiement a été capturé automatiquement.</div>
+              {{#course_datetime_formatted}}
+              <div class="mt-1"><i class="fas fa-calendar-alt me-1 text-primary"></i><strong>Premier cours :</strong> {{course_datetime_formatted}}</div>
+              {{/course_datetime_formatted}}
+              <div class="mt-2">Encouragez l'élève à laisser un avis et proposez de planifier les prochaines séances.</div>
+            </div>
+            {{/show_auto_capture_message_professor}}
+
+            {{#show_completed_validated_message_professor}}
+            <div class="alert alert-success mt-2 mb-2" style="font-size: 13px;">
+              <div><strong>Cours validé</strong> : vous avez validé le code 4 chiffres pendant le cours. Le paiement est capturé.</div>
+              {{#course_datetime_formatted}}
+              <div class="mt-1"><i class="fas fa-calendar-alt me-1 text-primary"></i><strong>Premier cours :</strong> {{course_datetime_formatted}}</div>
+              {{/course_datetime_formatted}}
+              <div class="mt-2">Invitez l'élève à laisser un avis et proposez un prochain cours.</div>
+            </div>
+            {{/show_completed_validated_message_professor}}
+
+            {{#show_refund_block}}
+            <div class="alert alert-warning mt-2 mb-2" style="font-size: 13px;">
+              <div><strong>Problème ?</strong> Si le professeur n'a pas validé le code, vous pouvez demander un remboursement.</div>
+              <button class="btn btn-danger btn-sm mt-2 btn-request-refund" data-payment-id="{{payment_id}}">Demander remboursement</button>
+            </div>
+            {{/show_refund_block}}
+
+            {{#show_refunded_message}}
+            <div class="alert alert-success mt-2 mb-2" style="font-size: 13px;">
+              <i class="fas fa-check-circle me-2"></i><strong>Vous avez été remboursé pour ce cours.</strong>
+            </div>
+            {{/show_refunded_message}}
+
+            {{#has_refund_alert}}
+            <div class="alert alert-warning mt-2 mb-2" style="font-size: 13px;">
+              <div><strong>Signalement</strong> : l'élève a signalé que le cours n'a pas eu lieu et a été remboursé.</div>
+            </div>
+            {{/has_refund_alert}}
+
+            {{#show_feedback_actions}}
+            <div class="mt-2">
+              <div class="btn-group" role="group" aria-label="Feedback professeur">
+                <button type="button" class="btn btn-sm btn-outline-primary btn-rate-prof {{#is_liked}}active{{/is_liked}}" data-prof-username="{{username}}" data-rating="1" title="J'aime" aria-label="J'aime">
+                  <img src="svg/thumbs-up.svg" class="feedback-thumb-icon" alt="J'aime" width="18" height="18" />
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary btn-rate-prof {{#is_disliked}}active{{/is_disliked}}" data-prof-username="{{username}}" data-rating="-1" title="Je n'aime pas" aria-label="Je n'aime pas">
+                  <img src="svg/thumbs-down.svg" class="feedback-thumb-icon" alt="Je n'aime pas" width="18" height="18" />
+                </button>
+              </div>
+
+              <div class="mt-2 d-flex gap-2 flex-wrap">
+                <button type="button" class="btn btn-sm btn-outline-dark btn-comment-prof" data-prof-username="{{username}}">
+                  <i class="fas fa-comment-dots me-1"></i>Commenter
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger btn-report-prof" data-prof-username="{{username}}">
+                  <i class="fas fa-flag me-1"></i>Signaler
+                </button>
+              </div>
+            </div>
+            {{/show_feedback_actions}}
+          </div>
+        </div>
+      </div>
+    </div>
+    {{/contacts}}
+  </div>
+  {{/has_contacts}} {{#empty}}
+  <div class="alert alert-info mt-3">
+    Aucun contact débloqué après paiement pour le moment.
+  </div>
+  {{/empty}}
+</div>
+
+<style>
+  .feedback-thumb-icon {
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+    vertical-align: -0.125em;
+  }
+</style>

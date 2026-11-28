@@ -1,0 +1,232 @@
+<div class="container-fluid">
+  <!-- Section des cours (copie exacte de pMesCours) -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <h3 class="mb-3">Mes Cours</h3>
+      <div class="accordion" id="accordionExample">
+        {{#prof}} {{#courses}}
+        <div
+          class="accordion-item"
+          data-username="{{username}}"
+          data-course="{{course}}"
+          data-tarif="{{tarif}}"
+          data-id="{{id}}"
+        >
+          <h2 class="accordion-header" id="heading{{id}}">
+            <button
+              class="accordion-button collapsed"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#collapse{{id}}"
+              aria-expanded="false"
+              aria-controls="collapse{{id}}"
+            >
+              <strong>{{course}}</strong>
+              <span class="ms-2">
+                {{#is_distanciel}}<span class="badge bg-info text-dark"
+                  ><i class="fas fa-laptop me-1"></i>Distanciel</span
+                >{{/is_distanciel}}{{^is_distanciel}}<span
+                  class="badge bg-success"
+                  ><i class="fas fa-chalkboard-teacher me-1"></i
+                  >Présentiel</span
+                >{{/is_distanciel}}
+              </span>
+            </button>
+          </h2>
+          <div
+            id="collapse{{id}}"
+            class="accordion-collapse collapse"
+            aria-labelledby="heading{{id}}"
+            data-bs-parent="#accordionExample"
+          >
+            <div class="accordion-body">
+              <p>Professeur : <strong>{{username}}</strong></p>
+              <p>Tarif : <strong>{{tarif}}€/heure</strong></p>
+            </div>
+            <button
+              class="btn btn-secondary mb-3 ms-3"
+              type="button"
+              onclick="modifierCours('{{id}}', '{{course}}', '{{tarif}}', '{{forme_cours}}')"
+            >
+              Modifier
+            </button>
+          </div>
+        </div>
+        {{/courses}} {{/prof}}
+      </div>
+
+      <!-- Bouton Ajouter un cours -->
+      <div class="d-flex justify-content-center mt-4 mb-5">
+        <button
+          class="btn btn-primary btn-lg w-40"
+          type="button"
+          onclick="window.location.hash='#pAjouterCours'"
+        >
+          Ajouter un cours
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section des disponibilités -->
+  <div class="row">
+    <div class="col-12">
+      <h3 class="mb-3">Mes Disponibilités</h3>
+      <div id="planningContainer">
+        {{#prof}} {{#planning.length}}
+        <div class="table-responsive">
+          <table class="table table-striped table-hover">
+            <thead class="table-dark">
+              <tr>
+                <th>Jour</th>
+                <th>Heure de début</th>
+                <th>Heure de fin</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#planning}}
+              <tr>
+                <td><strong>{{day_of_week}}</strong></td>
+                <td>{{start_time}}</td>
+                <td>{{end_time}}</td>
+                <td>
+                  <button
+                    class="btn btn-sm btn-outline-primary me-1"
+                    onclick="modifierPlanning('{{id}}', '{{day_of_week}}', '{{start_time}}', '{{end_time}}')"
+                  >
+                    Modifier
+                  </button>
+                  <button
+                    class="btn btn-sm btn-outline-danger"
+                    onclick="supprimerPlanning('{{id}}', '{{day_of_week}}', '{{start_time}}', '{{end_time}}')"
+                  >
+                    Supprimer
+                  </button>
+                </td>
+              </tr>
+              {{/planning}}
+            </tbody>
+          </table>
+        </div>
+        {{/planning.length}} {{^planning.length}}
+        <div class="alert alert-info" role="alert">
+          <i class="bi bi-info-circle"></i> Aucune disponibilité définie pour le
+          moment.
+        </div>
+        {{/planning.length}} {{/prof}}
+      </div>
+
+      <!-- Bouton Ajouter une disponibilité -->
+      <div class="d-flex justify-content-center mt-3">
+        <button
+          class="btn btn-success btn-lg"
+          type="button"
+          onclick="window.location.hash='#AjouterDisponibilite'"
+        >
+          Ajouter une disponibilité
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de confirmation de suppression de disponibilité -->
+<div
+  class="modal fade"
+  id="confirmDeletePlanningModal"
+  tabindex="-1"
+  aria-labelledby="confirmDeletePlanningModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-danger text-white border-0">
+        <h5 class="modal-title" id="confirmDeletePlanningModalLabel">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          Confirmer la suppression
+        </h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <div class="mb-3">
+          <i class="bi bi-calendar-x text-danger" style="font-size: 3rem"></i>
+        </div>
+        <h6 class="mb-3">
+          Êtes-vous sûr de vouloir supprimer cette disponibilité ?
+        </h6>
+        <p class="text-muted mb-0" id="planningDetailsToDelete">
+          Cette action est irréversible.
+        </p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button
+          type="button"
+          class="btn btn-secondary px-4"
+          data-bs-dismiss="modal"
+        >
+          <i class="bi bi-x-circle me-2"></i>
+          Annuler
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger px-4"
+          id="confirmDeletePlanningBtn"
+        >
+          <i class="bi bi-trash3 me-2"></i>
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de notification de succès -->
+<div
+  class="modal fade"
+  id="successModal"
+  tabindex="-1"
+  aria-labelledby="successModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-success text-white border-0">
+        <h5 class="modal-title" id="successModalLabel">
+          <i class="bi bi-check-circle me-2"></i>
+          Succès
+        </h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <div class="mb-3">
+          <i
+            class="bi bi-check-circle-fill text-success"
+            style="font-size: 3rem"
+          ></i>
+        </div>
+        <p class="mb-0" id="successMessage">Opération réalisée avec succès !</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button
+          type="button"
+          class="btn btn-success px-4"
+          data-bs-dismiss="modal"
+        >
+          <i class="bi bi-check me-2"></i>
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

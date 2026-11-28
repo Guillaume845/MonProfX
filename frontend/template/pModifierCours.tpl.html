@@ -1,0 +1,382 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h4 class="mb-0">Modifier le cours</h4>
+        </div>
+        <div class="card-body">
+          <form id="modifierCoursForm">
+            <div class="mb-3">
+              <label for="courseName" class="form-label">Nom du cours</label>
+              <input type="text" class="form-control" id="courseName" name="courseName" readonly
+                style="background-color: #f8f9fa" />
+              <small class="form-text text-muted">Le nom du cours ne peut pas être modifié</small>
+            </div>
+            <div class="mb-3">
+              <label for="tarif" class="form-label">Tarif (€/heure) *</label>
+              <input type="number" class="form-control" id="tarif" name="tarif" min="0" step="1" required />
+              <small class="form-text text-muted">* Saisir un montant entier (ex: 25, 30, 45)</small>
+            </div>
+
+            <div class="mb-3">
+              <label for="formeCours" class="form-label">Forme du cours *</label>
+              <select class="form-select" id="formeCours" name="formeCours" required>
+                <option value="présentiel">Présentiel</option>
+                <option value="distanciel">Distanciel</option>
+              </select>
+              <small class="form-text text-muted">Choisissez la modalité de dispensation du cours</small>
+            </div>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+              <button type="button" class="btn btn-secondary me-md-2" onclick="window.location.hash = '#pMesCours'">
+                Annuler
+              </button>
+              <button type="submit" class="btn btn-primary me-md-2">
+                Sauvegarder
+              </button>
+            </div>
+          </form>
+
+          <!-- Bouton de suppression séparé -->
+          <div class="mt-4 pt-3 border-top">
+            <div class="text-center">
+              <button type="button" id="supprimerCoursBtn" class="btn btn-outline-danger"
+                style="transition: all 0.3s ease">
+                <i class="bi bi-trash3 me-2"></i>
+                Supprimer définitivement ce cours
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modale de confirmation de suppression -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-danger">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="confirmDeleteModalLabel">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          Confirmation de suppression
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-center mb-3">
+          <i class="bi bi-trash3 text-danger" style="font-size: 3rem"></i>
+        </div>
+        <h6 class="text-center text-danger fw-bold mb-3">
+          ⚠️ ATTENTION - Action irréversible ⚠️
+        </h6>
+        <p class="text-center mb-3">
+          Êtes-vous sûr de vouloir supprimer définitivement le cours<br />
+          <strong class="text-primary" id="coursToDelete">[Nom du cours]</strong>
+          ?
+        </p>
+        <div class="alert alert-warning">
+          <strong>Cette action supprimera :</strong>
+          <ul class="mb-0 mt-2">
+            <li>Le cours de votre liste</li>
+            <li>Toutes les demandes associées</li>
+            <li>Toutes les données liées</li>
+          </ul>
+        </div>
+        <p class="text-center text-muted small mb-0">
+          Cette action ne peut pas être annulée.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle me-2"></i>
+          Annuler
+        </button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+          <i class="bi bi-trash3 me-2"></i>
+          Supprimer définitivement
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Gérer la soumission du formulaire
+  document
+    .getElementById("modifierCoursForm")
+    .addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      var accessToken = localStorage.getItem("access_token");
+      if (!accessToken) {
+        if (typeof window.showModal === "function") {
+          window.showModal(
+            "Connexion requise",
+            "Vous devez être connecté pour modifier un cours.",
+            "warning"
+          );
+        }
+        window.location.hash = "#login";
+        return;
+      }
+
+      const coursID = sessionStorage.getItem("coursID");
+      const newTarif = document.getElementById("tarif").value;
+      const formeCours = document.getElementById("formeCours").value;
+      const username = localStorage.getItem("username");
+
+      if (!coursID || !newTarif || !formeCours) {
+        if (typeof window.showModal === "function") {
+          window.showModal(
+            "Erreur",
+            "Erreur: données manquantes.",
+            "warning"
+          );
+        }
+        return;
+      }
+
+      // Désactiver le bouton pendant l'envoi
+      const submitBtn = document.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sauvegarde...";
+
+      // Envoyer les données à l'API
+      $.ajax({
+        url: url + "/modifierTarif.php",
+        method: "POST",
+        data: {
+          username: username,
+          coursID: coursID,
+          tarif: newTarif,
+          forme_cours: formeCours,
+          access_token: accessToken,
+        },
+        success: function (response) {
+          try {
+            const result =
+              typeof response === "string" ? JSON.parse(response) : response;
+
+            if (result.success) {
+              // Afficher l'alerte de succès Bootstrap
+              const successAlert =
+                '<div class="alert alert-success alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1060; width: auto;">' +
+                '<i class="bi bi-check-circle me-2"></i>Cours modifié avec succès !' +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                "</div>";
+              $("body").append(successAlert);
+
+              // Supprimer automatiquement l'alerte après 3 secondes
+              setTimeout(function () {
+                $(".alert-success").fadeOut(500, function () {
+                  $(this).remove();
+                });
+              }, 3000);
+
+              // Retourner à la liste après un délai
+              setTimeout(function () {
+                window.location.hash = "#pMesCours";
+              }, 1000);
+            } else {
+              // Afficher l'alerte d'erreur Bootstrap
+              const errorAlert =
+                '<div class="alert alert-danger alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1060; width: auto;">' +
+                '<i class="bi bi-exclamation-triangle me-2"></i>Erreur: ' +
+                (result.error || "Erreur inconnue") +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                "</div>";
+              $("body").append(errorAlert);
+
+              // Supprimer automatiquement l'alerte après 5 secondes
+              setTimeout(function () {
+                $(".alert-danger").fadeOut(500, function () {
+                  $(this).remove();
+                });
+              }, 5000);
+            }
+          } catch (e) {
+            // Afficher l'alerte d'erreur Bootstrap pour erreur de parsing
+            const parseErrorAlert =
+              '<div class="alert alert-warning alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1060; width: auto;">' +
+              '<i class="bi bi-exclamation-triangle me-2"></i>Erreur de réponse du serveur' +
+              '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+              "</div>";
+            $("body").append(parseErrorAlert);
+
+            setTimeout(function () {
+              $(".alert-warning").fadeOut(500, function () {
+                $(this).remove();
+              });
+            }, 5000);
+          }
+        },
+        error: function (xhr, status, error) {
+          // Afficher l'alerte d'erreur Bootstrap pour erreur de connexion
+          const connectionErrorAlert =
+            '<div class="alert alert-danger alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1060; width: auto;">' +
+            '<i class="bi bi-wifi-off me-2"></i>Erreur de connexion: ' +
+            error +
+            '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+            "</div>";
+          $("body").append(connectionErrorAlert);
+
+          setTimeout(function () {
+            $(".alert-danger").fadeOut(500, function () {
+              $(this).remove();
+            });
+          }, 5000);
+        },
+        complete: function () {
+          // Réactiver le bouton
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sauvegarder";
+        },
+      });
+    });
+
+  // Gérer la suppression du cours
+  document
+    .getElementById("supprimerCoursBtn")
+    .addEventListener("click", function () {
+      const coursID = sessionStorage.getItem("coursID");
+      const coursName = sessionStorage.getItem("coursName");
+
+      if (!coursID || !coursName) {
+        if (typeof window.showModal === "function") {
+          window.showModal(
+            "Erreur",
+            "Erreur: informations du cours manquantes.",
+            "warning"
+          );
+        }
+        return;
+      }
+
+      // Afficher la modale de confirmation
+      document.getElementById("coursToDelete").textContent = coursName;
+      const confirmModal = new bootstrap.Modal(
+        document.getElementById("confirmDeleteModal")
+      );
+      confirmModal.show();
+    });
+
+  // Gérer la confirmation de suppression dans la modale
+  document
+    .getElementById("confirmDeleteBtn")
+    .addEventListener("click", function () {
+      const coursID = sessionStorage.getItem("coursID");
+
+      // Fermer la modale
+      const confirmModal = bootstrap.Modal.getInstance(
+        document.getElementById("confirmDeleteModal")
+      );
+      confirmModal.hide();
+
+      // Désactiver le bouton pendant l'envoi
+      const supprimerBtn = document.getElementById("supprimerCoursBtn");
+      supprimerBtn.disabled = true;
+      supprimerBtn.innerHTML =
+        '<i class="spinner-border spinner-border-sm me-2"></i>Suppression en cours...';
+      supprimerBtn.classList.remove("btn-outline-danger");
+      supprimerBtn.classList.add("btn-danger");
+      var accessToken = localStorage.getItem("access_token");
+      var username = localStorage.getItem("username");
+      if (!accessToken) {
+        if (typeof window.showModal === "function") {
+          window.showModal(
+            "Connexion requise",
+            "Vous devez être connecté pour supprimer un cours.",
+            "warning"
+          );
+        }
+        window.location.hash = "#login";
+        return;
+      }
+      // Envoyer la demande de suppression
+      $.ajax({
+        url: url + "/supprimerCours.php",
+        method: "POST",
+        data: {
+          coursID: coursID,
+          access_token: accessToken,
+          username: username,
+        },
+        success: function (response) {
+          try {
+            const result =
+              typeof response === "string" ? JSON.parse(response) : response;
+
+            if (result.success) {
+              // Afficher l'alerte de succès
+              const successAlert =
+                '<div class="alert alert-success alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1060; width: auto;">' +
+                '<i class="bi bi-check-circle me-2"></i>Cours supprimé avec succès !' +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                "</div>";
+              $("body").append(successAlert);
+
+              setTimeout(function () {
+                $(".alert-success").fadeOut(500, function () {
+                  $(this).remove();
+                });
+              }, 3000);
+
+              // Retourner à la liste
+              setTimeout(function () {
+                window.location.hash = "#pMesCours";
+              }, 1000);
+            } else {
+              // Afficher l'erreur
+              const errorAlert =
+                '<div class="alert alert-danger alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1060; width: auto;">' +
+                '<i class="bi bi-exclamation-triangle me-2"></i>Erreur: ' +
+                (result.error || "Erreur inconnue") +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                "</div>";
+              $("body").append(errorAlert);
+
+              setTimeout(function () {
+                $(".alert-danger").fadeOut(500, function () {
+                  $(this).remove();
+                });
+              }, 5000);
+            }
+          } catch (e) {
+            if (typeof window.showModal === "function") {
+              window.showModal(
+                "Erreur",
+                "Erreur de réponse du serveur.",
+                "danger"
+              );
+            }
+          }
+        },
+        error: function (xhr, status, error) {
+          const connectionErrorAlert =
+            '<div class="alert alert-danger alert-dismissible fade show" role="alert" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1060; width: auto;">' +
+            '<i class="bi bi-wifi-off me-2"></i>Erreur de connexion: ' +
+            error +
+            '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+            "</div>";
+          $("body").append(connectionErrorAlert);
+
+          setTimeout(function () {
+            $(".alert-danger").fadeOut(500, function () {
+              $(this).remove();
+            });
+          }, 5000);
+        },
+        complete: function () {
+          // Réactiver le bouton en cas d'erreur
+          supprimerBtn.disabled = false;
+          supprimerBtn.innerHTML =
+            '<i class="bi bi-trash3 me-2"></i>Supprimer définitivement ce cours';
+          supprimerBtn.classList.remove("btn-danger");
+          supprimerBtn.classList.add("btn-outline-danger");
+        },
+      });
+    });
+</script>

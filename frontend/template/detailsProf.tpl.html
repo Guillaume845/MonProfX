@@ -1,0 +1,169 @@
+{{#detailUser}}
+<div class="d-flex justify-content-center">
+  <div class="card" style="width: 80%; max-width: 400px">
+    <div class="card-body text-center">
+      <h3 class="card-title">Profil du Professeur</h3>
+      <img
+        id="profile-img"
+        src="{{image}}"
+        class="mx-auto d-block rounded-circle"
+        style="width: 150px; height: 150px; object-fit: cover"
+      />
+
+      <h4 class="card-subtitle mb-2">{{first_name}}</h4>
+      <p class="card-text">
+        <strong>Nom :</strong>
+        {{#isSelf}}{{last_name}}{{/isSelf}}{{^isSelf}}{{#hasPaymentAccess}}{{last_name}}{{/hasPaymentAccess}}{{^hasPaymentAccess}}******{{/hasPaymentAccess}}{{/isSelf}}
+      </p>
+      <p class="card-text"><strong>Prénom :</strong> {{first_name}}</p>
+      <p class="card-text">
+        <strong>Email :</strong>
+        {{#isSelf}}{{email}}{{/isSelf}}{{^isSelf}}{{#hasPaymentAccess}}{{email}}{{/hasPaymentAccess}}{{^hasPaymentAccess}}******{{/hasPaymentAccess}}{{/isSelf}}
+      </p>
+      <p class="card-text">
+        <strong>Numéro de téléphone :</strong>
+        {{#isSelf}}{{phone}}{{/isSelf}}{{^isSelf}}{{#hasPaymentAccess}}{{phone}}{{/hasPaymentAccess}}{{^hasPaymentAccess}}*******{{/hasPaymentAccess}}{{/isSelf}}
+      </p>
+
+      <p class="card-text">
+        <strong>Localisation :</strong>
+        {{location}}
+      </p>
+
+      <div
+        class="mt-2 alert alert-info alert-sm"
+        style="font-size: 0.85em; padding: 0.5rem"
+      >
+        <small>
+          {{#isSelf}}Vous visualisez vos informations complètes.{{/isSelf}}
+          {{^isSelf}}{{#hasPaymentAccess}}Paiement confirmé : informations
+          complètes visibles.{{/hasPaymentAccess}}{{^hasPaymentAccess}}Le nom,
+          l'email et le téléphone complets seront visibles après
+          paiement.{{/hasPaymentAccess}}{{/isSelf}}
+        </small>
+      </div>
+
+      <div class="mt-3">
+        <h6>Cours enseignés :</h6>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          {{#courses}}
+          <span class="badge bg-primary">{{.}}</span>
+          {{/courses}}
+        </div>
+        {{^courses}}
+        <p class="text-muted">Aucun cours assigné</p>
+        {{/courses}}
+      </div>
+
+      <div class="mt-3">
+        <h6>Disponibilités :</h6>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          {{#planning}}
+          <span class="badge bg-success"
+            >{{day_of_week}} {{start_time}}-{{end_time}}</span
+          >
+          {{/planning}}
+        </div>
+        {{^planning}}
+        <p class="text-muted">Aucune disponibilité définie</p>
+        {{/planning}}
+      </div>
+
+      <!-- Description en bas -->
+      <div class="mt-4 text-start">
+        <div class="d-flex align-items-center justify-content-between">
+          <h6 class="fw-bold text-decoration-underline mb-0">Description :</h6>
+          {{#viewer_is_admin}} {{#description}}
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-danger btn-admin-clear-prof-description"
+            data-prof-username="{{username}}"
+            title="Supprimer la description"
+          >
+            Supprimer
+          </button>
+          {{/description}} {{/viewer_is_admin}}
+        </div>
+        {{#description}}
+        <p style="white-space: pre-line">{{description}}</p>
+        {{/description}} {{^description}}
+        <p class="text-muted">Aucune description renseignée.</p>
+        {{/description}}
+      </div>
+
+      <div class="mt-4 text-start">
+        <h6 class="fw-bold text-decoration-underline">Statistiques :</h6>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="badge bg-light text-dark" title="Cours validés"
+            >✅ {{courses_given_count}}</span
+          >
+          <span
+            class="badge bg-light text-muted"
+            title="Cours annulés qu'importe la raison"
+            >❌ {{lapins_count}}</span
+          >
+          <span class="badge bg-light text-dark" title="likes"
+            >👍 {{likes_count}}</span
+          >
+          <span class="badge bg-light text-muted" title="dislikes"
+            >👎 {{dislikes_count}}</span
+          >
+        </div>
+      </div>
+
+      <div class="mt-4 text-start">
+        <h6 class="fw-bold text-decoration-underline">Commentaires :</h6>
+        {{#has_comments}}
+        <div class="list-group">
+          {{#comments}}
+          <div class="list-group-item">
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <img
+                src="{{#student_image}}{{student_image}}{{/student_image}}{{^student_image}}svg/avatar-default.svg{{/student_image}}"
+                alt="Photo"
+                class="rounded-circle"
+                style="width: 28px; height: 28px; object-fit: cover"
+                onerror="this.src='svg/avatar-default.svg'"
+              />
+              <div class="d-flex align-items-baseline gap-2 flex-grow-1">
+                <div class="fw-semibold" style="font-size: 0.95rem">
+                  {{student_first_name}}
+                </div>
+                <div class="small text-muted">{{created_at}}</div>
+              </div>
+
+              {{#viewer_is_admin}}
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger btn-admin-delete-prof-comment"
+                data-comment-id="{{comment_id}}"
+                data-prof-username="{{professor_username}}"
+                title="Supprimer ce commentaire"
+              >
+                Supprimer
+              </button>
+              {{/viewer_is_admin}}
+            </div>
+            <div style="white-space: pre-line">{{comment}}</div>
+          </div>
+          {{/comments}}
+        </div>
+        {{/has_comments}} {{^has_comments}}
+        <p class="text-muted">Aucun commentaire pour le moment.</p>
+        {{/has_comments}}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="position: fixed; bottom: 20px; left: 20px">
+  <a
+    href="#OffresDeCours"
+    class="input-group flex-nowrap"
+    style="text-decoration: none; color: black; display: block"
+  >
+    <img src="svg/sortie.svg" class="profile-icon" />
+    <span style="font-size: 20px">retour</span>
+  </a>
+</div>
+{{/detailUser}}
